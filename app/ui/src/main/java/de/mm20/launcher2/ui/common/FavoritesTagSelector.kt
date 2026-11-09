@@ -13,17 +13,26 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -31,9 +40,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.Tag
+import de.mm20.launcher2.services.tags.TagsService
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
 import de.mm20.launcher2.ui.layout.TopReversed
+import org.koin.compose.koinInject
 
 @Composable
 fun FavoritesTagSelector(
@@ -49,6 +60,99 @@ fun FavoritesTagSelector(
     showFavorites: Boolean
 ) {
     val sheetManager = LocalBottomSheetManager.current
+    val tagsService: TagsService = koinInject()
+    val allTagNames by remember { tagsService.getAllTags() }.collectAsState(emptyList())
+    val listedTagNames = remember(tags) { tags.map { it.tag }.toSet() }
+    val unlistedTags = remember(allTagNames, listedTagNames) {
+        val preferred = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
+        (preferred + allTagNames).distinct().filter { it !in listedTagNames }
+    }
+    val selectorTags = remember(tags, allTagNames) {
+        val preferred = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
+        (tags.map { it.tag } + preferred + allTagNames).distinct()
+    }
+    val activeUnlistedTag = selectedTag?.takeIf { it !in listedTagNames }
+    val hasSelector = unlistedTags.isNotEmpty() || activeUnlistedTag != null
+    if (!editButton && tags.isEmpty() && !hasSelector) return
+    var showTagMenu by remember { mutableStateOf(false) }
+
+    @Composable
+    fun TagSelectorChip(modifier: Modifier = Modifier) {
+        androidx.compose.foundation.layout.Box(modifier = modifier) {
+            FilterChip(
+                selected = activeUnlistedTag != null,
+                onClick = { showTagMenu = true },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(
+                            if (activeUnlistedTag != null) R.drawable.tag_20px else R.drawable.unfold_more_24px
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                },
+                label = {
+                    if (activeUnlistedTag != null) {
+                        Text(activeUnlistedTag)
+                    } else if (!compact) {
+                        Text(
+                            if (unlistedTags.isNotEmpty()) "+${unlistedTags.size}"
+                            else stringResource(R.string.customize_item_tags)
+                        )
+                    }
+                },
+                trailingIcon = if (activeUnlistedTag != null) {
+                    {
+                        Icon(
+                            painter = painterResource(R.drawable.arrow_drop_down_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    }
+                } else null
+            )
+            DropdownMenuPopup(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                expanded = showTagMenu,
+                onDismissRequest = { showTagMenu = false }
+            ) {
+                DropdownMenuGroup(
+                    shapes = MenuDefaults.groupShapes()
+                ) {
+                    val totalCount = selectorTags.size + if (showFavorites) 1 else 0
+                    var itemIdx = 0
+                    if (showFavorites) {
+                        SelectableDropdownMenuItem(
+                            selected = selectedTag == null,
+                            shapes = MenuDefaults.itemShape(itemIdx++, totalCount),
+                            text = { Text(stringResource(R.string.favorites)) },
+                            onClick = {
+                                showTagMenu = false
+                                onSelectTag(null)
+                            },
+                            selectedLeadingIcon = {
+                                Icon(painterResource(R.drawable.check_24px), null)
+                            }
+                        )
+                    }
+                    selectorTags.forEach { tagName ->
+                        SelectableDropdownMenuItem(
+                            selected = selectedTag == tagName,
+                            shapes = MenuDefaults.itemShape(itemIdx++, totalCount),
+                            text = { Text(tagName) },
+                            onClick = {
+                                showTagMenu = false
+                                onSelectTag(tagName)
+                            },
+                            selectedLeadingIcon = {
+                                Icon(painterResource(R.drawable.check_24px), null)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     AnimatedContent(
         modifier = Modifier
@@ -116,6 +220,12 @@ fun FavoritesTagSelector(
                             onLongClick = {
                                 sheetManager.showEditTagSheet(tag.tag)
                             }
+                        )
+                    }
+                    if (unlistedTags.isNotEmpty() || activeUnlistedTag != null) {
+                        TagSelectorChip(
+                            modifier = Modifier
+                                .padding(start = if (!showFavorites && tags.isEmpty()) 16.dp else 8.dp)
                         )
                     }
                 }
@@ -197,22 +307,16 @@ fun FavoritesTagSelector(
                             }
                         )
                     }
+                    if (unlistedTags.isNotEmpty() || activeUnlistedTag != null) {
+                        TagSelectorChip()
+                    }
                 }
 
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
-                ) {
-                    IconButton(
-                        onClick = { onExpand(false) }
+                if (editButton) {
+                    Column(
+                        modifier = Modifier.fillMaxHeight(),
+                        verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
                     ) {
-                        Icon(
-                            modifier = Modifier.rotate(180f),
-                            painter = painterResource(R.drawable.arrow_drop_down_24px),
-                            contentDescription = null
-                        )
-                    }
-                    if (editButton) {
                         FilledTonalIconButton(
                             onClick = { sheetManager.showEditFavoritesSheet() },
                         ) {

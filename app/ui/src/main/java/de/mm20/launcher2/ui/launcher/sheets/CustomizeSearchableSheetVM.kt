@@ -71,6 +71,10 @@ class CustomizeSearchableSheetVM(
         return favoritesService.getVisibility(searchable)
     }
 
+    fun getAllTags(): Flow<List<String>> {
+        return customAttributesRepository.getAllTags()
+    }
+
     suspend fun autocompleteTags(query: String): List<String> {
         return customAttributesRepository.getAllTags(startsWith = query).first()
     }

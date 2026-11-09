@@ -62,20 +62,18 @@ fun LazyListScope.SearchFavorites(
                         icon = if (selectedTag == null) R.drawable.star_24px else R.drawable.tag_24px,
                     )
                 }
-                if (pinnedTags.isNotEmpty() || editButton) {
-                    FavoritesTagSelector(
-                        tags = pinnedTags,
-                        selectedTag = selectedTag,
-                        editButton = editButton,
-                        reverse = false,
-                        onSelectTag = onSelectTag,
-                        scrollState = rememberScrollState(),
-                        expanded = tagsExpanded,
-                        compact = compactTags,
-                        onExpand = onExpandTags,
-                        showFavorites = true
-                    )
-                }
+                FavoritesTagSelector(
+                    tags = pinnedTags,
+                    selectedTag = selectedTag,
+                    editButton = editButton,
+                    reverse = false,
+                    onSelectTag = onSelectTag,
+                    scrollState = rememberScrollState(),
+                    expanded = tagsExpanded,
+                    compact = compactTags,
+                    onExpand = onExpandTags,
+                    showFavorites = true
+                )
             }
         }
     }
