@@ -7,18 +7,23 @@ import android.content.ComponentName
 import android.content.pm.LauncherApps
 import android.net.Uri
 import android.os.Process
+import android.os.UserManager
 import androidx.core.content.getSystemService
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
 import de.mm20.launcher2.accounts.accountsModule
+import de.mm20.launcher2.applications.LauncherAppDeserializer
 import de.mm20.launcher2.applications.applicationsModule
 import de.mm20.launcher2.appshortcuts.appShortcutsModule
 import de.mm20.launcher2.backup.BackupManager
 import de.mm20.launcher2.backup.backupModule
+import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
+import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.WidgetRepository
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import org.koin.android.ext.android.inject
@@ -127,10 +132,12 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val extDir = getExternalFilesDir(null) ?: return
         val layoutZip = File(extDir, "thor-layout.zip")
         val widgetsJson = File(extDir, "provision-widgets.json")
-        if (!layoutZip.exists() && !widgetsJson.exists()) return
+        val fixUxJson = File(extDir, "fix-ux.json")
+        if (!layoutZip.exists() && !widgetsJson.exists() && !fixUxJson.exists()) return
 
         val backupManager: BackupManager by inject()
         val widgetRepository: WidgetRepository by inject()
+        val customAttributesRepository: CustomAttributesRepository by inject()
         launch(Dispatchers.IO) {
             val resultObj = JSONObject()
             try {
@@ -138,6 +145,71 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     backupManager.restore(Uri.fromFile(layoutZip))
                     layoutZip.delete()
                     resultObj.put("layoutRestored", true)
+                }
+                if (fixUxJson.exists()) {
+                    val spec = JSONObject(fixUxJson.readText())
+                    val launcherApps = getSystemService<LauncherApps>()
+                    val profiles = launcherApps?.profiles ?: listOf(Process.myUserHandle())
+                    val myHandle = Process.myUserHandle()
+                    val workHandle = profiles.firstOrNull { it != myHandle } ?: myHandle
+
+                    // 1. Reorder Widgets2 so Calendars and Inbox Previews come first (top of screen)
+                    val w2Id = UUID.fromString("00000000-0000-0000-0000-000000000002")
+                    val currentW2 = widgetRepository.get(w2Id).first()
+                    val nonApps = currentW2.filter { it !is AppsWidget }
+                    val apps = currentW2.filterIsInstance<AppsWidget>()
+                    if (nonApps.isNotEmpty()) {
+                        widgetRepository.set(nonApps + apps, w2Id)
+                    }
+                    resultObj.put("w2Count", currentW2.size)
+
+                    // 2. Populate tags with real SavableSearchable instances (Work Profile for Microsoft, Personal for others)
+                    val userManager = getSystemService<UserManager>()
+                    val deserializer = LauncherAppDeserializer(this@LauncherApplication)
+                    val mySerial = userManager?.getSerialNumberForUser(myHandle) ?: 0L
+                    val workSerial = userManager?.getSerialNumberForUser(workHandle) ?: mySerial
+
+                    val mainApps = launcherApps?.getActivityList(null, myHandle).orEmpty().mapNotNull { info ->
+                        val s = JSONObject().put("package", info.componentName.packageName)
+                            .put("activity", info.componentName.className)
+                            .put("user", mySerial).toString()
+                        info.componentName.packageName to (deserializer.deserialize(s) ?: return@mapNotNull null)
+                    }
+                    val workApps = launcherApps?.getActivityList(null, workHandle).orEmpty().mapNotNull { info ->
+                        val s = JSONObject().put("package", info.componentName.packageName)
+                            .put("activity", info.componentName.className)
+                            .put("user", workSerial).toString()
+                        info.componentName.packageName to (deserializer.deserialize(s) ?: return@mapNotNull null)
+                    }
+
+                    val tagsObj = spec.optJSONObject("tags")
+                    if (tagsObj != null) {
+                        val tagSummary = JSONObject()
+                        val keys = tagsObj.keys()
+                        while (keys.hasNext()) {
+                            val tagName = keys.next()
+                            val pkgArray = tagsObj.getJSONArray(tagName)
+                            val pkgSet = mutableSetOf<String>()
+                            for (idx in 0 until pkgArray.length()) pkgSet.add(pkgArray.getString(idx))
+                            val pool = if (tagName == "Microsoft") workApps else mainApps
+                            val matched = pool.filter { it.first in pkgSet }.map { it.second }
+                            customAttributesRepository.setItemsForTag(tagName, matched).join()
+                            tagSummary.put(tagName, matched.size)
+                        }
+                        resultObj.put("tagsUpdated", tagSummary)
+                    }
+
+                    // 3. Optionally launch Work Profile Teams to register push notifications
+                    if (spec.optBoolean("launchWorkTeams", false)) {
+                        val workTeams = launcherApps?.getActivityList("com.microsoft.teams", workHandle)?.firstOrNull()
+                        if (workTeams != null) {
+                            withContext(Dispatchers.Main) {
+                                launcherApps.startMainActivity(workTeams.componentName, workHandle, null, null)
+                            }
+                            resultObj.put("workTeamsLaunched", workTeams.componentName.flattenToShortString())
+                        }
+                    }
+                    fixUxJson.delete()
                 }
                 if (widgetsJson.exists()) {
                     val specArray = JSONArray(widgetsJson.readText())

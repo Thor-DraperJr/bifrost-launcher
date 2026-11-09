@@ -152,32 +152,34 @@ fun FavoritesTagSelector(
                         .weight(1f)
                         .padding(end = 12.dp, start = 16.dp),
                 ) {
-                    FilterChip(
-                        modifier = Modifier
-                            .padding(end = 8.dp),
-                        selected = selectedTag == null,
-                        onClick = { onSelectTag(null) },
-                        leadingIcon = if (compact) null else {
-                            {
-                                Icon(
-                                    painter = painterResource(R.drawable.star_20px_filled),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
+                    if (showFavorites) {
+                        FilterChip(
+                            modifier = Modifier
+                                .padding(end = 8.dp),
+                            selected = selectedTag == null,
+                            onClick = { onSelectTag(null) },
+                            leadingIcon = if (compact) null else {
+                                {
+                                    Icon(
+                                        painter = painterResource(R.drawable.star_20px_filled),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                }
+                            },
+                            label = {
+                                if (compact) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.star_20px_filled),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                } else {
+                                    Text(stringResource(R.string.favorites))
+                                }
                             }
-                        },
-                        label = {
-                            if (compact) {
-                                Icon(
-                                    painter = painterResource(R.drawable.star_20px_filled),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
-                            } else {
-                                Text(stringResource(R.string.favorites))
-                            }
-                        }
-                    )
+                        )
+                    }
                     for (tag in tags) {
                         TagChip(
                             modifier = Modifier
