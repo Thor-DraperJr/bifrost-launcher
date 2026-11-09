@@ -150,12 +150,12 @@ fun FavoritesTagSelector(
                 FlowRow(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 12.dp, start = 16.dp),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     if (showFavorites) {
                         FilterChip(
-                            modifier = Modifier
-                                .padding(end = 8.dp),
                             selected = selectedTag == null,
                             onClick = { onSelectTag(null) },
                             leadingIcon = if (compact) null else {
@@ -182,8 +182,6 @@ fun FavoritesTagSelector(
                     }
                     for (tag in tags) {
                         TagChip(
-                            modifier = Modifier
-                                .padding(end = 8.dp),
                             tag = tag,
                             compact = compact,
                             selected = selectedTag == tag.tag,
@@ -201,22 +199,11 @@ fun FavoritesTagSelector(
                     }
                 }
 
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
-                ) {
-                    val rot by transition.animateFloat {
-                        if (it == EnterExitState.Visible) 0f else 180f
-                    }
-                    IconButton(
-                        modifier = Modifier
-                            .rotate(rot),
-                        onClick = { onExpand(false) }
+                if (editButton) {
+                    Column(
+                        modifier = Modifier.fillMaxHeight(),
+                        verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
                     ) {
-                        Icon(painterResource(R.drawable.arrow_drop_up_24px), null)
-                    }
-
-                    if (editButton) {
                         FilledTonalIconButton(
                             onClick = { sheetManager.showEditFavoritesSheet() },
                         ) {

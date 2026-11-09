@@ -66,19 +66,19 @@ fun TagChip(
         }
     ) {
         when (it) {
-            0 -> Color.Transparent
+            0 -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
             2 -> MaterialTheme.colorScheme.surfaceContainerLow
             else -> MaterialTheme.colorScheme.secondaryContainer
         }
     }
     val borderColor by transition.animateColor {
-        if (it and 1 == 1) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.outlineVariant
+        if (it and 1 == 1) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
     }
     val borderWidth by transition.animateDp {
         if (it and 1 == 1) 0.dp else 1.dp
     }
     val textColor by transition.animateColor {
-        if (it and 1 == 1) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+        if (it and 1 == 1) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
     }
     val iconColor by transition.animateColor {
         if (it and 1 == 1) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary
@@ -104,9 +104,9 @@ fun TagChip(
 
     Row(
         modifier = modifier
-            .padding(vertical = 8.dp)
-            .height(32.dp)
-            .widthIn(min = 48.dp)
+            .padding(vertical = 3.dp)
+            .height(30.dp)
+            .widthIn(min = 44.dp)
             .shadow(elevation, shape, true)
             .border(borderWidth, borderColor, shape)
             .background(backgroundColor)
@@ -114,7 +114,7 @@ fun TagChip(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(start = 4.dp, end = 8.dp),
+            .padding(start = 6.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -124,13 +124,13 @@ fun TagChip(
                 Text(
                     text = foregroundLayer.text,
                     modifier = Modifier
-                        .padding(start = 4.dp)
+                        .padding(start = 2.dp)
                         .width(FilterChipDefaults.IconSize),
                     textAlign = TextAlign.Center,
                 )
             } else if (foregroundLayer !is VectorLayer) {
                 ShapedLauncherIcon(
-                    modifier = Modifier.padding(start = if(compact) 4.dp else 0.dp),
+                    modifier = Modifier.padding(start = if(compact) 2.dp else 0.dp),
                     size = InputChipDefaults.AvatarSize,
                     icon = { icon },
                     shape = CircleShape,
@@ -138,8 +138,8 @@ fun TagChip(
             } else if (!compact) {
                 Icon(
                     modifier = Modifier
-                        .padding(start = 4.dp)
-                        .size(FilterChipDefaults.IconSize),
+                        .padding(start = 2.dp)
+                        .size(16.dp),
                     painter = painterResource(foregroundLayer.icon),
                     contentDescription = null,
                     tint = iconColor
@@ -151,7 +151,7 @@ fun TagChip(
                 tag.tag,
                 style = MaterialTheme.typography.labelLarge,
                 color = textColor,
-                modifier = Modifier.padding(start = if (compact) 12.dp else 8.dp, end = 8.dp)
+                modifier = Modifier.padding(start = if (compact) 8.dp else 5.dp, end = 4.dp)
             )
         }
         if (clearable) {

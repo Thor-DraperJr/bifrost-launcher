@@ -19,6 +19,9 @@ import de.mm20.launcher2.appshortcuts.appShortcutsModule
 import de.mm20.launcher2.backup.BackupManager
 import de.mm20.launcher2.backup.backupModule
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
+import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.search.SavableSearchable
+import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
 import de.mm20.launcher2.widgets.AppsWidget
@@ -138,6 +141,8 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val backupManager: BackupManager by inject()
         val widgetRepository: WidgetRepository by inject()
         val customAttributesRepository: CustomAttributesRepository by inject()
+        val favoritesService: FavoritesService by inject()
+        val uiSettings: UiSettings by inject()
         launch(Dispatchers.IO) {
             val resultObj = JSONObject()
             try {
@@ -182,6 +187,27 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                         info.componentName.packageName to (deserializer.deserialize(s) ?: return@mapNotNull null)
                     }
 
+                    if (spec.optBoolean("hideEditButton", true)) {
+                        uiSettings.setWidgetEditButton(false)
+                    }
+
+                    val dockArr = spec.optJSONArray("dock")
+                    if (dockArr != null) {
+                        val dockItems = mutableListOf<SavableSearchable>()
+                        for (idx in 0 until dockArr.length()) {
+                            val pkg = dockArr.getString(idx)
+                            val found = mainApps.firstOrNull { it.first == pkg }?.second
+                            if (found != null) dockItems.add(found)
+                        }
+                        if (dockItems.isNotEmpty()) {
+                            favoritesService.updateFavorites(
+                                manuallySorted = dockItems,
+                                automaticallySorted = emptyList()
+                            )
+                            resultObj.put("dockUpdated", dockItems.size)
+                        }
+                    }
+
                     val tagsObj = spec.optJSONObject("tags")
                     if (tagsObj != null) {
                         val tagSummary = JSONObject()
@@ -191,8 +217,14 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                             val pkgArray = tagsObj.getJSONArray(tagName)
                             val pkgSet = mutableSetOf<String>()
                             for (idx in 0 until pkgArray.length()) pkgSet.add(pkgArray.getString(idx))
-                            val pool = if (tagName == "Microsoft") workApps else mainApps
-                            val matched = pool.filter { it.first in pkgSet }.map { it.second }
+                            val matched = if (tagName == "Microsoft") {
+                                val workMatched = workApps.filter { it.first in pkgSet }
+                                val workPkgs = workMatched.map { it.first }.toSet()
+                                val personalExtras = mainApps.filter { it.first in pkgSet && it.first !in workPkgs }
+                                (workMatched + personalExtras).map { it.second }
+                            } else {
+                                mainApps.filter { it.first in pkgSet }.map { it.second }
+                            }
                             customAttributesRepository.setItemsForTag(tagName, matched).join()
                             tagSummary.put(tagName, matched.size)
                         }

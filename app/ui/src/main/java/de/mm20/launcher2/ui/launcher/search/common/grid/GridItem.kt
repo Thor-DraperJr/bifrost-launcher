@@ -111,7 +111,7 @@ fun GridItem(
 
     Column(
         modifier = modifier
-            .padding(4.dp)
+            .padding(horizontal = 4.dp, vertical = 1.dp)
             .combinedClickable(
                 onClick = {
                     if (!launchOnPress || !viewModel.launch(context, bounds)) {
@@ -170,7 +170,7 @@ fun GridItem(
         ) {
             ShapedLauncherIcon(
                 modifier = Modifier
-                    .padding(4.dp)
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
                     .onGloballyPositioned {
                         bounds = it
                             .boundsInWindow()
@@ -190,7 +190,7 @@ fun GridItem(
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                    .padding(top = 3.dp, bottom = 2.dp),
                 text = item.labelOverride ?: item.label,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
