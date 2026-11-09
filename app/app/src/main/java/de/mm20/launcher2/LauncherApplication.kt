@@ -141,7 +141,6 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val layoutZip = File(extDir, "thor-layout.zip")
         val widgetsJson = File(extDir, "provision-widgets.json")
         val fixUxJson = File(extDir, "fix-ux.json")
-        if (!layoutZip.exists() && !widgetsJson.exists() && !fixUxJson.exists()) return
 
         val backupManager: BackupManager by inject()
         val widgetRepository: WidgetRepository by inject()
@@ -150,6 +149,36 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val uiSettings: UiSettings by inject()
         val gestureSettings: GestureSettings by inject()
         launch(Dispatchers.IO) {
+            try {
+                val allCategoryTags = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
+                val w1Id = UUID.fromString("00000000-0000-0000-0000-000000000001")
+                val currentW1 = widgetRepository.get(w1Id).first()
+                if (currentW1.any { it is AppsWidget && (it.config.tagList != allCategoryTags || !it.config.customTags || !it.config.tagsMultiline) }) {
+                    val updatedW1 = currentW1.map { w ->
+                        if (w is AppsWidget) {
+                            w.copy(
+                                config = w.config.copy(
+                                    customTags = true,
+                                    tagList = allCategoryTags,
+                                    tagsMultiline = true
+                                )
+                            )
+                        } else w
+                    }
+                    widgetRepository.set(updatedW1, w1Id)
+                }
+                val currentPinnedTags = favoritesService.getFavorites(
+                    includeTypes = listOf("tag"),
+                    minPinnedLevel = de.mm20.launcher2.searchable.PinnedLevel.AutomaticallySorted
+                ).first()
+                if (currentPinnedTags.isNotEmpty()) {
+                    for (t in currentPinnedTags) {
+                        favoritesService.unpinItem(t)
+                    }
+                }
+            } catch (_: Exception) {}
+
+            if (!layoutZip.exists() && !widgetsJson.exists() && !fixUxJson.exists()) return@launch
             val resultObj = JSONObject()
             try {
                 if (layoutZip.exists()) {
@@ -169,26 +198,18 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     // 1. Split Left Side (Widgets2 = Calendars) and Right Side (Widgets3 = Emails), and disable Swipe Up
                     // Left (Widgets2): Personal Calendar -> Work Calendar (fitted to screen)
                     // Right (Widgets3): Work Email -> Personal Email (fitted to screen)
+                    val allCategoryTags = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
                     val w1Id = UUID.fromString("00000000-0000-0000-0000-000000000001")
                     val currentW1 = widgetRepository.get(w1Id).first()
                     if (currentW1.isNotEmpty()) {
                         val updatedW1 = currentW1.map { w ->
                             if (w is AppsWidget) {
-                                if (w.config.customTags) {
-                                    w.copy(
-                                        config = w.config.copy(
-                                            tagList = listOf("Entertainment", "Sports", "Personal"),
-                                            tagsMultiline = true
-                                        )
+                                w.copy(
+                                    config = w.config.copy(
+                                        tagList = allCategoryTags,
+                                        tagsMultiline = true
                                     )
-                                } else {
-                                    w.copy(
-                                        config = w.config.copy(
-                                            tagList = listOf("Daily", "Microsoft", "Commute"),
-                                            tagsMultiline = true
-                                        )
-                                    )
-                                }
+                                )
                             } else w
                         }
                         widgetRepository.set(updatedW1, w1Id)
@@ -329,9 +350,8 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                             if (found != null) dockItems.add(found)
                         }
                         if (dockItems.isNotEmpty()) {
-                            val pinnedTagItems = listOf("Daily", "Microsoft", "Commute").map { de.mm20.launcher2.search.Tag(it) }
                             favoritesService.updateFavorites(
-                                manuallySorted = dockItems + pinnedTagItems,
+                                manuallySorted = dockItems,
                                 automaticallySorted = emptyList()
                             )
                             resultObj.put("dockUpdated", dockItems.size)

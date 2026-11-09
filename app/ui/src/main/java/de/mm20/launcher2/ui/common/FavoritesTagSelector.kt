@@ -118,18 +118,18 @@ fun FavoritesTagSelector(
                             }
                         )
                     }
-                    if (canScroll) {
-                        val rot by transition.animateFloat {
-                            if (it == EnterExitState.Visible) 0f else 180f
-                        }
-                        IconButton(
-                            modifier = Modifier
-                                .rotate(rot),
-                            onClick = { onExpand(true) }) {
-                            Icon(painterResource(R.drawable.arrow_drop_down_24px), null)
-                        }
-                    }
+                }
 
+                if (canScroll) {
+                    val rot by transition.animateFloat {
+                        if (it == EnterExitState.Visible) 0f else 180f
+                    }
+                    IconButton(
+                        modifier = Modifier
+                            .rotate(rot),
+                        onClick = { onExpand(true) }) {
+                        Icon(painterResource(R.drawable.arrow_drop_down_24px), null)
+                    }
                 }
 
                 if (editButton) {
@@ -199,11 +199,20 @@ fun FavoritesTagSelector(
                     }
                 }
 
-                if (editButton) {
-                    Column(
-                        modifier = Modifier.fillMaxHeight(),
-                        verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
+                Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = if (reverse) Arrangement.TopReversed else Arrangement.Bottom,
+                ) {
+                    IconButton(
+                        onClick = { onExpand(false) }
                     ) {
+                        Icon(
+                            modifier = Modifier.rotate(180f),
+                            painter = painterResource(R.drawable.arrow_drop_down_24px),
+                            contentDescription = null
+                        )
+                    }
+                    if (editButton) {
                         FilledTonalIconButton(
                             onClick = { sheetManager.showEditFavoritesSheet() },
                         ) {

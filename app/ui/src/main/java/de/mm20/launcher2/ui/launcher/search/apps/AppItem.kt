@@ -159,7 +159,7 @@ fun AppItem(
                         val allTags by viewModel.allTags.collectAsState()
                         val displayTags = remember(allTags, tags) {
                             val preferred = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
-                            (preferred.filter { it in allTags } + allTags.filter { it !in preferred } + tags.filter { it !in allTags }).distinct()
+                            (preferred + allTags + tags).distinct()
                         }
                         if (displayTags.isNotEmpty()) {
                             FlowRow(
