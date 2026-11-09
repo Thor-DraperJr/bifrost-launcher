@@ -119,6 +119,35 @@ internal class WidgetsComponent(
                 .padding(insets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3)) {
+                val hubTitle = if (target == WidgetScreenTarget.Widgets3) {
+                    "Work Hub · Microsoft"
+                } else {
+                    "Personal & Work Briefing"
+                }
+                val hubSubtitle = if (target == WidgetScreenTarget.Widgets3) {
+                    "Work apps, calendar agenda, and inbox preview"
+                } else {
+                    "Unified schedule and inbox previews across Personal and Work"
+                }
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 900.dp)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    Text(
+                        text = hubTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = hubSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             WidgetColumn(
                 modifier = Modifier.widthIn(max = 900.dp).fillMaxHeight(),
                 editMode = editMode,

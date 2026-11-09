@@ -1,13 +1,29 @@
 package de.mm20.launcher2
 
 import android.app.Application
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.pm.LauncherApps
+import android.net.Uri
+import android.os.Process
+import androidx.core.content.getSystemService
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
 import de.mm20.launcher2.accounts.accountsModule
 import de.mm20.launcher2.applications.applicationsModule
 import de.mm20.launcher2.appshortcuts.appShortcutsModule
+import de.mm20.launcher2.backup.BackupManager
 import de.mm20.launcher2.backup.backupModule
+import de.mm20.launcher2.widgets.AppWidget
+import de.mm20.launcher2.widgets.AppWidgetConfig
+import de.mm20.launcher2.widgets.WidgetRepository
+import org.json.JSONArray
+import org.json.JSONObject
+import org.koin.android.ext.android.inject
+import java.io.File
+import java.util.UUID
 import de.mm20.launcher2.badges.badgesModule
 import de.mm20.launcher2.calculator.calculatorModule
 import de.mm20.launcher2.calendar.calendarModule
@@ -102,6 +118,114 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     feedModule,
                 )
             )
+        }
+
+        runAutoProvisionIfPresent()
+    }
+
+    private fun runAutoProvisionIfPresent() {
+        val extDir = getExternalFilesDir(null) ?: return
+        val layoutZip = File(extDir, "thor-layout.zip")
+        val widgetsJson = File(extDir, "provision-widgets.json")
+        if (!layoutZip.exists() && !widgetsJson.exists()) return
+
+        val backupManager: BackupManager by inject()
+        val widgetRepository: WidgetRepository by inject()
+        launch(Dispatchers.IO) {
+            val resultObj = JSONObject()
+            try {
+                if (layoutZip.exists()) {
+                    backupManager.restore(Uri.fromFile(layoutZip))
+                    layoutZip.delete()
+                    resultObj.put("layoutRestored", true)
+                }
+                if (widgetsJson.exists()) {
+                    val specArray = JSONArray(widgetsJson.readText())
+                    val appWidgetManager = AppWidgetManager.getInstance(this@LauncherApplication)
+                    val host = AppWidgetHost(this@LauncherApplication, 44203)
+                    val launcherApps = getSystemService<LauncherApps>()
+                    val profiles = launcherApps?.profiles ?: listOf(Process.myUserHandle())
+                    val myHandle = Process.myUserHandle()
+                    val workHandle = profiles.firstOrNull { it != myHandle } ?: myHandle
+
+                    val existingIds = host.appWidgetIds.toMutableList()
+                    val boundResults = JSONArray()
+
+                    for (i in 0 until specArray.length()) {
+                        val item = specArray.getJSONObject(i)
+                        val isWork = item.optBoolean("isWork", false)
+                        val pkg = item.getString("pkg")
+                        val cls = item.getString("cls")
+                        val parentId = UUID.fromString(item.getString("parentId"))
+                        val position = item.getInt("position")
+                        val height = item.optInt("height", 280)
+                        val entityId = UUID.fromString(item.optString("id", UUID.randomUUID().toString()))
+                        val targetProfile = if (isWork) workHandle else myHandle
+                        val component = ComponentName(pkg, cls)
+
+                        var matchedWidgetId: Int? = existingIds.firstOrNull { id ->
+                            val info = appWidgetManager.getAppWidgetInfo(id)
+                            info != null && info.profile == targetProfile && info.provider == component
+                        }
+                        var bound = matchedWidgetId != null
+                        if (matchedWidgetId == null) {
+                            val newId = host.allocateAppWidgetId()
+                            bound = appWidgetManager.bindAppWidgetIdIfAllowed(newId, targetProfile, component, null)
+                            matchedWidgetId = newId
+                        } else {
+                            existingIds.remove(matchedWidgetId)
+                        }
+
+                        val info = appWidgetManager.getAppWidgetInfo(matchedWidgetId)
+                        val appWidget = AppWidget(
+                            id = entityId,
+                            config = AppWidgetConfig(
+                                widgetId = matchedWidgetId,
+                                height = height,
+                                borderless = false,
+                                background = true,
+                                themeColors = true,
+                            ),
+                        )
+                        widgetRepository.create(appWidget, position, parentId)
+
+                        val texts = JSONArray()
+                        try {
+                            withContext(Dispatchers.Main) {
+                                val hv = host.createView(this@LauncherApplication, matchedWidgetId, info)
+                                fun collect(v: android.view.View) {
+                                    if (v is android.widget.TextView && !v.text.isNullOrBlank()) {
+                                        texts.put(v.text.toString())
+                                    }
+                                    if (v is android.view.ViewGroup) {
+                                        for (c in 0 until v.childCount) collect(v.getChildAt(c))
+                                    }
+                                }
+                                collect(hv)
+                            }
+                        } catch (_: Exception) {}
+
+                        boundResults.put(
+                            JSONObject()
+                                .put("id", entityId.toString())
+                                .put("widgetId", matchedWidgetId)
+                                .put("isWork", isWork)
+                                .put("pkg", pkg)
+                                .put("cls", cls)
+                                .put("bound", bound)
+                                .put("configure", info?.configure?.flattenToShortString() ?: "")
+                                .put("texts", texts)
+                        )
+                    }
+                    widgetsJson.delete()
+                    resultObj.put("widgets", boundResults)
+                }
+                resultObj.put("ok", true)
+            } catch (e: Exception) {
+                resultObj.put("ok", false)
+                resultObj.put("error", e.toString())
+            }
+            File(extDir, "provision-result.json").writeText(resultObj.toString(2))
         }
     }
 
