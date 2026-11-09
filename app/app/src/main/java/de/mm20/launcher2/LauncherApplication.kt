@@ -169,6 +169,31 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     // 1. Split Left Side (Widgets2 = Calendars) and Right Side (Widgets3 = Emails), and disable Swipe Up
                     // Left (Widgets2): Personal Calendar -> Work Calendar (fitted to screen)
                     // Right (Widgets3): Work Email -> Personal Email (fitted to screen)
+                    val w1Id = UUID.fromString("00000000-0000-0000-0000-000000000001")
+                    val currentW1 = widgetRepository.get(w1Id).first()
+                    if (currentW1.isNotEmpty()) {
+                        val updatedW1 = currentW1.map { w ->
+                            if (w is AppsWidget) {
+                                if (w.config.customTags) {
+                                    w.copy(
+                                        config = w.config.copy(
+                                            tagList = listOf("Entertainment", "Sports", "Personal"),
+                                            tagsMultiline = true
+                                        )
+                                    )
+                                } else {
+                                    w.copy(
+                                        config = w.config.copy(
+                                            tagList = listOf("Daily", "Microsoft", "Commute"),
+                                            tagsMultiline = true
+                                        )
+                                    )
+                                }
+                            } else w
+                        }
+                        widgetRepository.set(updatedW1, w1Id)
+                    }
+
                     val w2Id = UUID.fromString("00000000-0000-0000-0000-000000000002")
                     val w3Id = UUID.fromString("00000000-0000-0000-0000-000000000003")
                     val allSecondaryWidgets = (widgetRepository.get(w2Id).first() + widgetRepository.get(w3Id).first())
@@ -304,8 +329,9 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                             if (found != null) dockItems.add(found)
                         }
                         if (dockItems.isNotEmpty()) {
+                            val pinnedTagItems = listOf("Daily", "Microsoft", "Commute").map { de.mm20.launcher2.search.Tag(it) }
                             favoritesService.updateFavorites(
-                                manuallySorted = dockItems,
+                                manuallySorted = dockItems + pinnedTagItems,
                                 automaticallySorted = emptyList()
                             )
                             resultObj.put("dockUpdated", dockItems.size)
