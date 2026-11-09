@@ -13,8 +13,10 @@ import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -114,17 +118,6 @@ fun AppItem(
                             )
 
                             if (!app.isPrivate) {
-
-                                val tags by viewModel.tags.collectAsState(emptyList())
-                                if (tags.isNotEmpty()) {
-                                    Text(
-                                        modifier = Modifier.padding(top = 1.dp, bottom = 4.dp),
-                                        text = tags.joinToString(separator = " #", prefix = "#"),
-                                        color = MaterialTheme.colorScheme.secondary,
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                }
-
                                 if (showAppDetails) {
                                     app.versionName?.let {
                                         Text(
@@ -160,6 +153,47 @@ fun AppItem(
                             badge = { badge },
                             icon = { icon },
                         )
+                    }
+                    if (!app.isPrivate) {
+                        val tags by viewModel.tags.collectAsState(emptyList())
+                        val allTags by viewModel.allTags.collectAsState()
+                        val displayTags = remember(allTags, tags) {
+                            val preferred = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
+                            (preferred.filter { it in allTags } + allTags.filter { it !in preferred } + tags.filter { it !in allTags }).distinct()
+                        }
+                        if (displayTags.isNotEmpty()) {
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .padding(bottom = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                for (tagName in displayTags) {
+                                    val isSelected = tagName in tags
+                                    FilterChip(
+                                        selected = isSelected,
+                                        onClick = { viewModel.toggleTag(tagName) },
+                                        leadingIcon = if (isSelected) {
+                                            {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.check_24px),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                                )
+                                            }
+                                        } else null,
+                                        label = {
+                                            Text(
+                                                text = tagName,
+                                                style = MaterialTheme.typography.labelMedium,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
                     }
                     val notifications by viewModel.notifications.collectAsState(emptyList())
 

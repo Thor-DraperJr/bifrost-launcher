@@ -119,20 +119,21 @@ internal class WidgetsComponent(
                 .padding(insets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!editMode && target == WidgetScreenTarget.Widgets2) {
+            if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3)) {
+                val isCalendars = target == WidgetScreenTarget.Widgets2
                 Column(
                     modifier = Modifier
                         .widthIn(max = 900.dp)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.Start,
                 ) {
                     Text(
-                        text = "Personal & Work Briefing",
+                        text = if (isCalendars) "Personal & Work Calendars" else "Work & Personal Inboxes",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Personal & Work Calendars · Work & Personal Inboxes",
+                        text = if (isCalendars) "Personal Schedule · Microsoft Work Profile" else "Microsoft Work Profile · Personal Outlook",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

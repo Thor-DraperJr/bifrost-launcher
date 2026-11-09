@@ -166,73 +166,109 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     val myHandle = Process.myUserHandle()
                     val workHandle = profiles.firstOrNull { it != myHandle } ?: myHandle
 
-                    // 1. Collapse Work Hub (Widgets3) into Personal & Work Briefing (Widgets2)
-                    // Order: Personal Calendar -> Work Calendar -> Work Email -> Personal Email
+                    // 1. Split Left Side (Widgets2 = Calendars) and Right Side (Widgets3 = Emails), and disable Swipe Up
+                    // Left (Widgets2): Personal Calendar -> Work Calendar (fitted to screen)
+                    // Right (Widgets3): Work Email -> Personal Email (fitted to screen)
                     val w2Id = UUID.fromString("00000000-0000-0000-0000-000000000002")
                     val w3Id = UUID.fromString("00000000-0000-0000-0000-000000000003")
-                    val currentW2 = widgetRepository.get(w2Id).first()
-                    val collapseWorkHub = spec.optBoolean("collapseWorkHub", true)
-                    val w2Debug = JSONArray()
-                    fun rankOf(w: de.mm20.launcher2.widgets.Widget): Int {
+                    val allSecondaryWidgets = (widgetRepository.get(w2Id).first() + widgetRepository.get(w3Id).first())
+                        .distinctBy { it.id }
+                        .filter { it !is AppsWidget }
+
+                    fun isCalendarItem(w: de.mm20.launcher2.widgets.Widget): Boolean {
                         return when (w) {
-                            is CalendarWidget -> 0
+                            is CalendarWidget -> true
                             is AppWidget -> {
                                 val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
-                                val isWork = info?.profile != null && info.profile != myHandle
                                 val cls = info?.provider?.className.orEmpty()
-                                when {
-                                    cls.contains("Agenda", ignoreCase = true) && !isWork -> 0
-                                    cls.contains("Agenda", ignoreCase = true) && isWork -> 1
-                                    cls.contains("Inbox", ignoreCase = true) && isWork -> 2
-                                    cls.contains("Inbox", ignoreCase = true) && !isWork -> 3
-                                    else -> 4
-                                }
+                                cls.contains("Agenda", ignoreCase = true)
                             }
-                            is AppsWidget -> 5
-                            else -> 4
+                            else -> false
                         }
                     }
-                    val orderedW2 = currentW2
-                        .filter { !collapseWorkHub || it !is AppsWidget }
-                        .sortedBy { rankOf(it) }
-                    for (w in orderedW2) {
-                        val itemDbg = JSONObject().put("id", w.id.toString()).put("rank", rankOf(w))
-                        if (w is AppWidget) {
-                            val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
-                            itemDbg.put("widgetId", w.config.widgetId)
-                            itemDbg.put("cls", info?.provider?.className ?: "null")
-                            itemDbg.put("profile", info?.profile?.toString() ?: "null")
-                        } else {
-                            itemDbg.put("type", w.javaClass.simpleName)
-                        }
-                        w2Debug.put(itemDbg)
-                    }
-                    if (orderedW2.isNotEmpty()) {
-                        widgetRepository.set(orderedW2, w2Id)
-                    }
-                    resultObj.put("w2Count", orderedW2.size)
-                    resultObj.put("w2Order", w2Debug)
 
-                    if (collapseWorkHub) {
-                        val currentW3 = widgetRepository.get(w3Id).first()
-                        if (currentW3.isNotEmpty()) {
-                            widgetRepository.set(emptyList(), w3Id)
+                    fun isInboxItem(w: de.mm20.launcher2.widgets.Widget): Boolean {
+                        return when (w) {
+                            is AppWidget -> {
+                                val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
+                                val cls = info?.provider?.className.orEmpty()
+                                cls.contains("Inbox", ignoreCase = true)
+                            }
+                            else -> false
                         }
-                        val activeWidgetIds = orderedW2.filterIsInstance<AppWidget>().map { it.config.widgetId }.toSet()
-                        val deallocated = JSONArray()
-                        for (id in host.appWidgetIds) {
-                            if (id !in activeWidgetIds) {
-                                try {
-                                    host.deleteAppWidgetId(id)
-                                    deallocated.put(id)
-                                } catch (_: Exception) {}
+                    }
+
+                    val calendarHeight = spec.optInt("workCalendarHeight", 350)
+                    val inboxHeight = spec.optInt("inboxHeight", 270)
+
+                    val orderedW2 = allSecondaryWidgets
+                        .filter { isCalendarItem(it) }
+                        .sortedBy { w ->
+                            when (w) {
+                                is CalendarWidget -> 0
+                                is AppWidget -> {
+                                    val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
+                                    val isWork = info?.profile != null && info.profile != myHandle
+                                    if (!isWork) 0 else 1
+                                }
+                                else -> 2
                             }
                         }
-                        gestureSettings.setSwipeRight(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
-                        gestureSettings.setSwipeLeft(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
-                        resultObj.put("w3Cleared", currentW3.size)
-                        resultObj.put("deallocatedWidgetIds", deallocated)
+                        .map { w ->
+                            if (w is AppWidget) w.copy(config = w.config.copy(height = calendarHeight)) else w
+                        }
+
+                    val orderedW3 = allSecondaryWidgets
+                        .filter { isInboxItem(it) }
+                        .sortedBy { w ->
+                            if (w is AppWidget) {
+                                val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
+                                val isWork = info?.profile != null && info.profile != myHandle
+                                if (isWork) 0 else 1
+                            } else 2
+                        }
+                        .map { w ->
+                            if (w is AppWidget) w.copy(config = w.config.copy(height = inboxHeight)) else w
+                        }
+
+                    fun debugWidgets(list: List<de.mm20.launcher2.widgets.Widget>): JSONArray {
+                        val arr = JSONArray()
+                        for ((idx, w) in list.withIndex()) {
+                            val itemDbg = JSONObject().put("id", w.id.toString()).put("pos", idx)
+                            if (w is AppWidget) {
+                                val info = appWidgetManager.getAppWidgetInfo(w.config.widgetId)
+                                itemDbg.put("widgetId", w.config.widgetId)
+                                itemDbg.put("height", w.config.height)
+                                itemDbg.put("cls", info?.provider?.className ?: "null")
+                                itemDbg.put("profile", info?.profile?.toString() ?: "null")
+                            } else {
+                                itemDbg.put("type", w.javaClass.simpleName)
+                            }
+                            arr.put(itemDbg)
+                        }
+                        return arr
                     }
+
+                    widgetRepository.set(orderedW2, w2Id)
+                    widgetRepository.set(orderedW3, w3Id)
+                    resultObj.put("w2Calendars", debugWidgets(orderedW2))
+                    resultObj.put("w3Inboxes", debugWidgets(orderedW3))
+
+                    val activeWidgetIds = (orderedW2 + orderedW3).filterIsInstance<AppWidget>().map { it.config.widgetId }.toSet()
+                    val deallocated = JSONArray()
+                    for (id in host.appWidgetIds) {
+                        if (id !in activeWidgetIds) {
+                            try {
+                                host.deleteAppWidgetId(id)
+                                deallocated.put(id)
+                            } catch (_: Exception) {}
+                        }
+                    }
+                    gestureSettings.setSwipeRight(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
+                    gestureSettings.setSwipeLeft(GestureAction.Widgets(WidgetScreenTarget.Widgets3))
+                    gestureSettings.setSwipeUp(GestureAction.NoAction)
+                    gestureSettings.setSwipeDown(GestureAction.Search)
+                    resultObj.put("deallocatedWidgetIds", deallocated)
 
                     // 2. Populate tags with real SavableSearchable instances (Work Profile for Microsoft, Personal for others)
                     val userManager = getSystemService<UserManager>()

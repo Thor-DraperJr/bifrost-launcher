@@ -9,6 +9,7 @@ import androidx.core.app.ActivityOptionsCompat
 import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.appshortcuts.AppShortcutRepository
 import de.mm20.launcher2.badges.BadgeService
+import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.devicepose.DevicePoseProvider
 import de.mm20.launcher2.icons.IconService
 import de.mm20.launcher2.icons.LauncherIcon
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -50,6 +52,7 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
     private val badgeService: BadgeService by inject()
     private val iconService: IconService by inject()
     private val tagsService: TagsService by inject()
+    private val customAttributesRepository: CustomAttributesRepository by inject()
     private val notificationRepository: NotificationRepository by inject()
     private val appRepository: AppRepository by inject()
     private val appShortcutRepository: AppShortcutRepository by inject()
@@ -90,6 +93,18 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
 
     val tags = searchable.flatMapLatest {
         if (it == null) emptyFlow() else tagsService.getTags(it)
+    }
+
+    val allTags = tagsService.getAllTags()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    fun toggleTag(tag: String) {
+        val s = searchable.value ?: return
+        viewModelScope.launch {
+            val current = tagsService.getTags(s).first()
+            val updated = if (tag in current) current - tag else current + tag
+            customAttributesRepository.setTags(s, updated)
+        }
     }
 
     val notifications = searchable.flatMapLatest { searchable ->

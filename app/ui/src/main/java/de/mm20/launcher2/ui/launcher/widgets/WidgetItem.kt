@@ -238,7 +238,7 @@ private fun WidgetProfileHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -262,7 +262,7 @@ private fun WidgetProfileHeader(
             Box(
                 modifier = Modifier
                     .background(badgeBg, RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = if (isWork) "WORK" else "PERSONAL",
@@ -271,7 +271,10 @@ private fun WidgetProfileHeader(
                 )
             }
             if (onConfigure != null) {
-                IconButton(onClick = onConfigure) {
+                IconButton(
+                    onClick = onConfigure,
+                    modifier = Modifier.padding(start = 4.dp),
+                ) {
                     Icon(
                         painterResource(R.drawable.tune_24px),
                         contentDescription = stringResource(R.string.settings),
