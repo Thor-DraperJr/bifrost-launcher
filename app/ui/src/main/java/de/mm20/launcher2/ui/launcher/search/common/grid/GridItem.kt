@@ -170,7 +170,7 @@ fun GridItem(
         ) {
             ShapedLauncherIcon(
                 modifier = Modifier
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .padding(horizontal = 4.dp, vertical = 1.dp)
                     .onGloballyPositioned {
                         bounds = it
                             .boundsInWindow()
@@ -190,7 +190,7 @@ fun GridItem(
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 3.dp, bottom = 2.dp),
+                    .padding(top = 1.dp, bottom = 1.dp),
                 text = item.labelOverride ?: item.label,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,

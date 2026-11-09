@@ -19,6 +19,7 @@ import de.mm20.launcher2.appshortcuts.appShortcutsModule
 import de.mm20.launcher2.backup.BackupManager
 import de.mm20.launcher2.backup.backupModule
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
+import de.mm20.launcher2.preferences.SystemBarColors
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.services.favorites.FavoritesService
@@ -189,6 +190,8 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
 
                     if (spec.optBoolean("hideEditButton", true)) {
                         uiSettings.setWidgetEditButton(false)
+                        uiSettings.setNavigationBarColor(SystemBarColors.Light)
+                        uiSettings.setStatusBarColor(SystemBarColors.Light)
                     }
 
                     val dockArr = spec.optJSONArray("dock")
