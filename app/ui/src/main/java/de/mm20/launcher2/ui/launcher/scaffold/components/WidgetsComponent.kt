@@ -119,17 +119,7 @@ internal class WidgetsComponent(
                 .padding(insets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3)) {
-                val hubTitle = if (target == WidgetScreenTarget.Widgets3) {
-                    "Work Hub · Microsoft"
-                } else {
-                    "Personal & Work Briefing"
-                }
-                val hubSubtitle = if (target == WidgetScreenTarget.Widgets3) {
-                    "Work apps, calendar agenda, and inbox preview"
-                } else {
-                    "Unified schedule and inbox previews across Personal and Work"
-                }
+            if (!editMode && target == WidgetScreenTarget.Widgets2) {
                 Column(
                     modifier = Modifier
                         .widthIn(max = 900.dp)
@@ -137,12 +127,12 @@ internal class WidgetsComponent(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     Text(
-                        text = hubTitle,
+                        text = "Personal & Work Briefing",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = hubSubtitle,
+                        text = "Personal & Work Calendars · Work & Personal Inboxes",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
