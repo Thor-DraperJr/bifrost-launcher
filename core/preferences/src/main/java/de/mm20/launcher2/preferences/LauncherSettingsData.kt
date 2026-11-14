@@ -114,7 +114,7 @@ data class LauncherSettingsData internal constructor(
 
     val searchBarStyle: SearchBarStyle = SearchBarStyle.Transparent,
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
-    val searchBarKeyboard: Boolean = true,
+    val searchBarKeyboard: Boolean = false,
     val searchLaunchOnEnter: Boolean = true,
     val searchBarBottom: Boolean = false,
     val searchBarFixed: Boolean = false,
