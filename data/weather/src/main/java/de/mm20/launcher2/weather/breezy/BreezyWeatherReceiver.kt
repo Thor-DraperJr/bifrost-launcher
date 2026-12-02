@@ -25,7 +25,9 @@ class BreezyWeatherReceiver : BroadcastReceiver(), KoinComponent {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     override fun onReceive(context: Context, intent: Intent) {
+        val pendingResult = goAsync()
         scope.launch {
+            try {
             val provider = settings.providerId.first()
             if (provider != BreezyWeatherProvider.Id) {
                 return@launch
@@ -66,7 +68,9 @@ class BreezyWeatherReceiver : BroadcastReceiver(), KoinComponent {
             }
 
             BreezyWeatherProvider(context).pushWeatherData(weatherData)
-
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 }

@@ -24,7 +24,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.time.Duration
 import java.util.*
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
@@ -79,9 +79,14 @@ internal class WeatherRepositoryImpl(
         }
         scope.launch {
             settings.collectLatest {
-                val provider =  WeatherProvider.getInstance(it.provider)
+                val provider = WeatherProvider.getInstance(it.provider)
+                val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true)
+                    .build()
                 val weatherRequest =
                     PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
+                        .setConstraints(constraints)
                         .build()
                 WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                     "weather",
@@ -134,7 +139,12 @@ internal class WeatherRepositoryImpl(
 
 
     private fun requestUpdate() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .build()
         val weatherRequest = OneTimeWorkRequestBuilder<WeatherUpdateWorker>()
+            .setConstraints(constraints)
             .addTag("weather")
             .build()
         WorkManager.getInstance(context).enqueue(weatherRequest)
@@ -219,7 +229,7 @@ class WeatherUpdateWorker(
 
         if (lastUpdate + updateInterval > System.currentTimeMillis()) {
             Log.d("WeatherUpdateWorker", "No weather update required")
-            return Result.failure()
+            return Result.success()
         }
 
         val weatherData = if (settingsData.autoLocation) {
@@ -253,9 +263,11 @@ class WeatherUpdateWorker(
     }
 
     @OptIn(FlowPreview::class)
-    private suspend fun getLastKnownLocation(): LatLon? = locationProvider.getLocation(skipCache = true)
-        .timeout(10.minutes)
-        .firstOrNull()
+    private suspend fun getLastKnownLocation(): LatLon? = runCatching {
+        locationProvider.getLocation(skipCache = true)
+            .timeout(15.seconds)
+            .firstOrNull()
+    }.getOrNull()
         .or { locationProvider.lastCachedLocation }
         ?.let { LatLon(it.latitude, it.longitude) }
 }

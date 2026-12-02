@@ -1,9 +1,12 @@
 package de.mm20.launcher2
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import de.mm20.launcher2.accounts.accountsModule
 import de.mm20.launcher2.applications.applicationsModule
 import de.mm20.launcher2.appshortcuts.appShortcutsModule
@@ -16,6 +19,7 @@ import de.mm20.launcher2.data.customattrs.customAttrsModule
 import de.mm20.launcher2.data.i18nDataModule
 import de.mm20.launcher2.searchable.searchableModule
 import de.mm20.launcher2.files.filesModule
+import de.mm20.launcher2.icons.IconService
 import de.mm20.launcher2.icons.iconsModule
 import de.mm20.launcher2.music.musicModule
 import de.mm20.launcher2.search.searchModule
@@ -42,6 +46,7 @@ import de.mm20.launcher2.services.widgets.widgetsServiceModule
 import de.mm20.launcher2.themes.themesModule
 import de.mm20.launcher2.weather.weatherModule
 import kotlinx.coroutines.*
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -50,8 +55,7 @@ import kotlin.coroutines.CoroutineContext
 
 class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
 
-    override val coroutineContext: CoroutineContext
-        get() = Dispatchers.Main + SupervisorJob()
+    override val coroutineContext: CoroutineContext = Dispatchers.Main + SupervisorJob()
 
     override fun onCreate() {
         super.onCreate()
@@ -105,12 +109,29 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         }
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            runCatching { getKoin().getOrNull<IconService>()?.trimMemory(level) }
+        }
+    }
+
     override fun newImageLoader(): ImageLoader {
         return ImageLoader.Builder(applicationContext)
+            .memoryCache {
+                MemoryCache.Builder(applicationContext)
+                    .maxSizePercent(0.12)
+                    .build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(applicationContext.cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(32L * 1024 * 1024)
+                    .build()
+            }
             .components {
                 add(SvgDecoder.Factory())
             }
-            .crossfade(true)
             .crossfade(200)
             .build()
     }

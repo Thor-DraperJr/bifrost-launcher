@@ -15,7 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.android.awaitFrame
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -26,11 +28,12 @@ fun NavBarEffects(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    var intensity by remember { mutableStateOf(0) }
+    var intensity by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
-    DisposableEffect(null) {
+    DisposableEffect(lifecycleOwner) {
 
         suspend fun update(intent: Intent?, retryOnZeroCurrent: Boolean = false) {
             if (intent == null) return
@@ -75,42 +78,40 @@ fun NavBarEffects(
         }
     }
 
-    var bubbles by remember { mutableStateOf(arrayOf<Bubble>()) }
+    val bubbles = remember(intensity) {
+        Array(intensity) { FloatArray(6) { 0f } }
+    }
+    var frameTick by remember { mutableLongStateOf(0L) }
 
     val dp = LocalDensity.current.density
 
-    LaunchedEffect(intensity) {
-        bubbles = Array(intensity) {
-            FloatArray(6) { 0f }
-        }
+    LaunchedEffect(intensity, lifecycleOwner) {
         if (intensity == 0) return@LaunchedEffect
-        while (isActive) {
-            val newBubbles = Array(intensity) { FloatArray(6) { 0f } }
-            withInfiniteAnimationFrameMillis {}
-            for (i in 0 until intensity) {
-                val bubble = newBubbles[i]
-                val oldBubble = bubbles[i]
-                if (oldBubble.lifetime <= 0f) {
-                    bubble.posX = (Math.random() * 48 - 24).toFloat() * dp
-                    bubble.posY = 0f
-                    bubble.deltaX = (Math.random() - 0.5).toFloat() * 1f * dp
-                    bubble.deltaY = Math.random().toFloat() * 3f * dp
-                    bubble.radius = (Math.random() * 2 + 2).toFloat() * dp
-                    bubble.lifetime = (Math.random() * 80 + 40).toInt().toFloat()
-                } else {
-                    bubble.posX = oldBubble.deltaX + oldBubble.posX
-                    bubble.posY = oldBubble.deltaY + oldBubble.posY
-                    bubble.lifetime = oldBubble.lifetime - 1
-                    bubble.deltaX = oldBubble.deltaX
-                    bubble.deltaY = oldBubble.deltaY
-                    bubble.radius = oldBubble.radius
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                val frame = withInfiniteAnimationFrameMillis { it }
+                for (i in 0 until intensity) {
+                    val bubble = bubbles[i]
+                    if (bubble.lifetime <= 0f) {
+                        bubble.posX = (Math.random() * 48 - 24).toFloat() * dp
+                        bubble.posY = 0f
+                        bubble.deltaX = (Math.random() - 0.5).toFloat() * 1f * dp
+                        bubble.deltaY = Math.random().toFloat() * 3f * dp
+                        bubble.radius = (Math.random() * 2 + 2).toFloat() * dp
+                        bubble.lifetime = (Math.random() * 80 + 40).toInt().toFloat()
+                    } else {
+                        bubble.posX += bubble.deltaX
+                        bubble.posY += bubble.deltaY
+                        bubble.lifetime -= 1f
+                    }
                 }
+                frameTick = frame
             }
-            bubbles = newBubbles
         }
     }
 
     Canvas(modifier = modifier) {
+        frameTick
         for (bubble in bubbles) {
             val x = size.width / 2 + bubble.posX
             val y = size.height - bubble.posY

@@ -8,14 +8,15 @@ import android.util.Log
 import de.mm20.launcher2.permissions.PermissionsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import java.lang.ref.WeakReference
 
 class NotificationService : NotificationListenerService() {
 
-    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val notificationRepository: NotificationRepository by inject()
 
@@ -88,6 +89,11 @@ class NotificationService : NotificationListenerService() {
         permissionsManager.reportNotificationListenerState(false)
         notificationRepository.setNotifications(emptyList())
         Log.d("MM20", "Notification listener disconnected")
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     companion object {
