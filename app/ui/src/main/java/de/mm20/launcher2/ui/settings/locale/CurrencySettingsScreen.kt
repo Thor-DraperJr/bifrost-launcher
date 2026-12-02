@@ -28,7 +28,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +63,7 @@ data object CurrencySettingsRoute : NavKey
 @Composable
 fun CurrencySettingsScreen() {
     val localeSettings = koinInject<LocaleSettings>()
-    val currencies by localeSettings.currencies.collectAsState(null)
+    val currencies by localeSettings.currencies.collectAsStateWithLifecycle(null)
 
     val dragAndDropListState = rememberLazyDragAndDropListState(
         onDragStart = {

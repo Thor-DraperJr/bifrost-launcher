@@ -53,7 +53,6 @@ dependencies {
     implementation(project(":core:permissions"))
     implementation(project(":core:base"))
     implementation(project(":core:ktx"))
-    implementation(project(":core:crashreporter"))
     implementation(project(":core:preferences"))
     implementation(project(":core:profiles"))
 

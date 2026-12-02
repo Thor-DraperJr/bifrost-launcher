@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.ThemeBundle
 import de.mm20.launcher2.themes.ThemeRepository
@@ -78,11 +78,11 @@ class ImportThemeSettingsScreenVM : ViewModel(), KoinComponent {
                     }
                 }
             } catch (e: SecurityException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 error = true
             } catch (e: IOException) {
                 // e.g. FileNotFoundException, this activity can be started by other apps with any URI
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 error = true
             }
         }

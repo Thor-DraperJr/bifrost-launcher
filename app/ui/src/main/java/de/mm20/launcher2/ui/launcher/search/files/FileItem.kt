@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,7 +73,7 @@ fun FileItem(
     }
 
     val icon by viewModel.icon.collectAsStateWithLifecycle()
-    val badge by viewModel.badge.collectAsState(null)
+    val badge by viewModel.badge.collectAsStateWithLifecycle(null)
 
     SharedTransitionLayout(
         modifier = modifier,
@@ -104,7 +103,7 @@ fun FileItem(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            val tags by viewModel.tags.collectAsState(emptyList())
+                            val tags by viewModel.tags.collectAsStateWithLifecycle(emptyList())
                             if (tags.isNotEmpty()) {
                                 Text(
                                     modifier = Modifier.padding(top = 1.dp),
@@ -155,7 +154,7 @@ fun FileItem(
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
                     if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
+                        val isPinned by viewModel.isPinned.collectAsStateWithLifecycle(false)
                         val favAction = if (isPinned) {
                             DefaultToolbarAction(
                                 label = stringResource(R.string.menu_favorites_unpin),

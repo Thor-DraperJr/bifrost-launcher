@@ -41,7 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -71,7 +71,6 @@ import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
-import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -297,14 +296,14 @@ fun WidgetPickerSheet(
         val singleShape = md
 
 
-        val appWidgetGroups by viewModel.appWidgetGroups.collectAsState(emptyList())
-        val expandAllGroups by viewModel.expandAllGroups.collectAsState(false)
+        val appWidgetGroups by viewModel.appWidgetGroups.collectAsStateWithLifecycle(emptyList())
+        val expandAllGroups by viewModel.expandAllGroups.collectAsStateWithLifecycle(false)
 
         val colorSurface = MaterialTheme.colorScheme.surfaceContainerLow
 
-        val query by viewModel.searchQuery.collectAsState("")
+        val query by viewModel.searchQuery.collectAsStateWithLifecycle("")
 
-        val builtIn by viewModel.builtInWidgets.collectAsState(emptyList())
+        val builtIn by viewModel.builtInWidgets.collectAsStateWithLifecycle(emptyList())
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -381,7 +380,6 @@ fun WidgetPickerSheet(
                             .clickable {
                                 val id = UUID.randomUUID()
                                 val widget = when (it.type) {
-                                    WeatherWidget.Type -> WeatherWidget(id)
                                     CalendarWidget.Type -> CalendarWidget(id)
                                     MusicWidget.Type -> MusicWidget(id)
                                     AppsWidget.Type -> AppsWidget(id)
@@ -399,7 +397,6 @@ fun WidgetPickerSheet(
                             painter =
                                 painterResource(
                                     when (it.type) {
-                                        WeatherWidget.Type -> R.drawable.light_mode_24px
                                         CalendarWidget.Type -> R.drawable.today_24px
                                         MusicWidget.Type -> R.drawable.music_note_24px
                                         AppsWidget.Type -> R.drawable.apps_24px

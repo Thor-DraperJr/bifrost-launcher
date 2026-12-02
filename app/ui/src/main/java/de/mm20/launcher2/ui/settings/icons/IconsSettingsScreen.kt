@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +73,7 @@ fun IconsSettingsScreen() {
     val density = LocalDensity.current
     val iconShape by viewModel.iconShape.collectAsStateWithLifecycle(IconShape.PlatformDefault)
 
-    val installedIconPacks by viewModel.installedIconPacks.collectAsState(emptyList())
+    val installedIconPacks by viewModel.installedIconPacks.collectAsStateWithLifecycle(emptyList())
 
     var showIconPackSheet by remember { mutableStateOf(false) }
 
@@ -92,7 +91,7 @@ fun IconsSettingsScreen() {
 
     val previewIcons = remember(iconSize) {
         viewModel.getPreviewIcons(iconSize)
-    }.collectAsState(
+    }.collectAsStateWithLifecycle(
         emptyList()
     )
 
@@ -353,7 +352,7 @@ private fun IconPackSelectorSheet(
                             onSelect(pack)
                         }
                 ) {
-                    val icons by iconPackPreviewIcons[pack.packageName]!!.collectAsState(null)
+                    val icons by iconPackPreviewIcons[pack.packageName]!!.collectAsStateWithLifecycle(null)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

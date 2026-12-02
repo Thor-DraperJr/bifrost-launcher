@@ -59,7 +59,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,13 +84,11 @@ import androidx.compose.ui.zIndex
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.mm20.launcher2.calendar.CalendarRepository
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
-import de.mm20.launcher2.plugin.PluginRepository
-import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.search.Tag
 import de.mm20.launcher2.search.calendar.CalendarListType
 import de.mm20.launcher2.themes.colors.atTone
@@ -117,7 +115,6 @@ import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
-import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.map
@@ -146,7 +143,6 @@ fun ConfigureWidgetSheet(
                 .verticalScroll(rememberScrollState())
         ) {
             when (widget) {
-                is WeatherWidget -> ConfigureWeatherWidget(widget, onWidgetUpdated)
                 is AppWidget -> ConfigureAppWidget(widget, onWidgetUpdated)
                 is CalendarWidget -> ConfigureCalendarWidget(widget, onWidgetUpdated)
                 is AppsWidget -> ConfigureFavoritesWidget(widget, onWidgetUpdated)
@@ -155,59 +151,6 @@ fun ConfigureWidgetSheet(
             }
         }
 
-    }
-}
-
-@Composable
-fun ColumnScope.ConfigureWeatherWidget(
-    widget: WeatherWidget,
-    onWidgetUpdated: (WeatherWidget) -> Unit,
-) {
-    val context = LocalContext.current
-
-    OutlinedCard {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            SwitchPreference(
-                title = stringResource(R.string.widget_config_weather_compact),
-                iconPadding = false,
-                value = !widget.config.showForecast,
-                onValueChanged = {
-                    onWidgetUpdated(widget.copy(config = widget.config.copy(showForecast = !it)))
-                }
-            )
-        }
-    }
-    TextButton(
-        modifier = Modifier
-            .padding(top = 8.dp)
-            .align(Alignment.End),
-        contentPadding = PaddingValues(
-            end = 16.dp,
-            top = 8.dp,
-            start = 24.dp,
-            bottom = 8.dp,
-        ),
-        onClick = {
-            context.startActivity(
-                Intent(
-                    context,
-                    SettingsActivity::class.java
-                ).apply {
-                    putExtra(
-                        SettingsActivity.EXTRA_ROUTE,
-                        SettingsActivity.ROUTE_WEATHER_INTEGRATION
-                    )
-                })
-        }) {
-        Text(stringResource(R.string.widget_config_weather_integration_settings))
-        Icon(
-            modifier = Modifier
-                .padding(start = ButtonDefaults.IconSpacing)
-                .requiredSize(ButtonDefaults.IconSize),
-            painter = painterResource(R.drawable.open_in_new_20px), contentDescription = null
-        )
     }
 }
 
@@ -228,7 +171,7 @@ fun ColumnScope.ConfigureFavoritesWidget(
                         collator.compare(el1, el2)
                     }
             }
-    }.collectAsState(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
 
     val tagsListState = rememberLazyListState()
 
@@ -683,7 +626,6 @@ fun ColumnScope.ConfigureAppWidget(
                         )
                     )
 
-                    is WeatherWidget -> it.copy(id = widget.id)
                     is MusicWidget -> it.copy(id = widget.id)
                     is CalendarWidget -> it.copy(id = widget.id)
                     is AppsWidget -> it.copy(id = widget.id)
@@ -869,22 +811,15 @@ fun ColumnScope.ConfigureCalendarWidget(
 ) {
     val calendarRepository: CalendarRepository = koinInject()
     val permissionsManager: PermissionsManager = koinInject()
-    val pluginRepository: PluginRepository = koinInject()
     val calendars by remember {
         calendarRepository.getCalendars().map {
             it.sortedBy { it.name }
         }
-    }.collectAsState(null)
-    val plugins by remember {
-        pluginRepository.findMany(
-            type = PluginType.Calendar,
-            enabled = true,
-        )
-    }.collectAsState(emptyList())
+    }.collectAsStateWithLifecycle(null)
 
     val hasPermission by remember {
         permissionsManager.hasPermission(PermissionGroup.Calendar)
-    }.collectAsState(true)
+    }.collectAsStateWithLifecycle(true)
 
     val hasTasks = remember(calendars) {
         calendars?.any { it.types.contains(CalendarListType.Tasks) } == true
@@ -918,10 +853,10 @@ fun ColumnScope.ConfigureCalendarWidget(
 
     if (groups?.isNotEmpty() == true) {
         for (group in groups) {
-            val pluginName = remember(plugins, group.key) {
+            val pluginName = remember(group.key) {
                 if (group.key == "local") context.getString(R.string.preference_calendar_calendars)
                 else if (group.key == "tasks.org") context.getString(R.string.preference_search_tasks)
-                else plugins.find { it.authority == group.key }?.label
+                else null
             }
             if (pluginName != null) {
                 Text(
@@ -1038,7 +973,7 @@ fun ConfigureNotesWidget(
                         Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                     )
                 } catch (e: SecurityException) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                 }
             }
             onWidgetUpdated(
@@ -1050,7 +985,7 @@ fun ConfigureNotesWidget(
                 )
             )
         } catch (e: SecurityException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         }
     }
     OutlinedCard {
@@ -1073,7 +1008,7 @@ fun ConfigureNotesWidget(
                             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                         )
                     } catch (e: SecurityException) {
-                        CrashReporter.logException(e)
+                        Log.e("Kvaesitso", e.message, e)
                     }
                     onWidgetUpdated(widget.copy(config = widget.config.copy(linkedFile = null)))
                 }

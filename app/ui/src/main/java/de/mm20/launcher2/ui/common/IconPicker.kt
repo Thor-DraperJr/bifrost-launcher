@@ -28,7 +28,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,11 +68,11 @@ fun IconPicker(
         remember(searchable.key) { IconPickerVM(searchable) }
 
     val suggestions by remember { viewModel.getIconSuggestions(iconSizePx.toInt()) }
-        .collectAsState(emptyList())
+        .collectAsStateWithLifecycle(emptyList())
 
     val defaultIcon by remember {
         viewModel.getDefaultIcon(iconSizePx.toInt())
-    }.collectAsState(null)
+    }.collectAsStateWithLifecycle(null)
 
     var query by remember { mutableStateOf("") }
     var filterIconPack by remember { mutableStateOf<IconPack?>(null) }
@@ -80,7 +80,7 @@ fun IconPicker(
     val iconResults by viewModel.iconSearchResults
 
     var showIconPackFilter by remember { mutableStateOf(false) }
-    val installedIconPacks by viewModel.installedIconPacks.collectAsState(null)
+    val installedIconPacks by viewModel.installedIconPacks.collectAsStateWithLifecycle(null)
     val packsInstalled = installedIconPacks?.isEmpty() == false
 
     val columns = LocalGridSettings.current.columnCount

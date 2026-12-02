@@ -11,7 +11,7 @@ import androidx.core.graphics.drawable.toBitmap
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Scale
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.searchactions.actions.SearchActionIcon
@@ -22,6 +22,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsText
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import org.jsoup.Jsoup
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import java.io.File
@@ -127,13 +127,21 @@ internal class SearchActionServiceImpl(
                     )
                 }
 
-                val document = Jsoup.parse(URL(u), 5000)
-                val metaElements =
-                    document.select("link[rel=\"search\"][href][type=\"application/opensearchdescription+xml\"]")
-                val openSearchHref = metaElements
-                    .getOrNull(0)
-                    ?.absUrl("href")
-                    ?.takeIf { it.isNotEmpty() }
+                val html = HttpClient().use { client ->
+                    client.get { url(u) }.bodyAsText()
+                }
+                val linkTagRegex = Regex("""<link\b[^>]*>""", RegexOption.IGNORE_CASE)
+                val attrRegex = Regex("""(\w+)\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
+                val openSearchHref = linkTagRegex.findAll(html).firstNotNullOfOrNull { match ->
+                    val attrs = attrRegex.findAll(match.value).associate {
+                        it.groupValues[1].lowercase() to it.groupValues[2]
+                    }
+                    if (attrs["rel"]?.equals("search", ignoreCase = true) == true &&
+                        attrs["type"]?.equals("application/opensearchdescription+xml", ignoreCase = true) == true
+                    ) {
+                        attrs["href"]?.takeIf { it.isNotEmpty() }?.let { URL(URL(u), it).toString() }
+                    } else null
+                }
 
                 val action = openSearchHref?.let {
                     importOpenSearch(it, iconSize)
@@ -147,9 +155,9 @@ internal class SearchActionServiceImpl(
                 return@withContext knownWebsearchByHostname(host)
 
             } catch (e: IOException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             } catch (e: XmlPullParserException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             }
             return@withContext null
         }

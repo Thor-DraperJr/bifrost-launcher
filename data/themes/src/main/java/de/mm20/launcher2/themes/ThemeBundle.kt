@@ -1,7 +1,6 @@
 package de.mm20.launcher2.themes
 
 import android.util.Log
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.themes.colors.Color
 import de.mm20.launcher2.themes.colors.ColorScheme
 import de.mm20.launcher2.themes.colors.Colors
@@ -55,10 +54,10 @@ data class ThemeBundle(
                 }
 
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 return null
             } catch (e: IllegalArgumentException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 return null
             }
         }
@@ -91,7 +90,7 @@ data class ThemeBundle(
                     version = 2,
                 )
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 return null
             }
 

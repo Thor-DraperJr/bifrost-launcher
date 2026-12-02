@@ -20,7 +20,7 @@ import androidx.core.graphics.drawable.toBitmap
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Scale
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.notifications.Notification
 import de.mm20.launcher2.notifications.NotificationRepository
 import de.mm20.launcher2.preferences.media.MediaSettings
@@ -416,9 +416,9 @@ internal class MusicServiceImpl(
                 .build()
             val result = context.imageLoader.execute(request)
         } catch (e: IOException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         } catch (e: SecurityException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         }
         return bitmap
     }

@@ -45,7 +45,6 @@ dependencies {
     implementation(libs.androidx.core)
 
     implementation(libs.koin.android)
-    implementation(libs.jsoup)
     implementation(libs.bundles.ktor)
     implementation(libs.coil.core)
 
@@ -54,6 +53,5 @@ dependencies {
     implementation(project(":data:database"))
     implementation(project(":core:ktx"))
     implementation(project(":core:preferences"))
-    implementation(project(":core:crashreporter"))
 
 }

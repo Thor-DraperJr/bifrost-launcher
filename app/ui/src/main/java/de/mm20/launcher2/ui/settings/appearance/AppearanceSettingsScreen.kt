@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.settings.appearance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +34,7 @@ fun AppearanceSettingsScreen() {
     val typographyThemeName by viewModel.typographyThemeName.collectAsStateWithLifecycle(null)
     val shapeThemeName by viewModel.shapeThemeName.collectAsStateWithLifecycle(null)
     val transparencyThemeName by viewModel.transparencyThemeName.collectAsStateWithLifecycle(null)
-    val compatModeColors by viewModel.compatModeColors.collectAsState()
+    val compatModeColors by viewModel.compatModeColors.collectAsStateWithLifecycle()
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it == null) {
@@ -47,7 +46,7 @@ fun AppearanceSettingsScreen() {
     PreferenceScreen(title = stringResource(id = R.string.preference_screen_appearance)) {
         item {
             PreferenceCategory {
-                val theme by viewModel.colorScheme.collectAsState()
+                val theme by viewModel.colorScheme.collectAsStateWithLifecycle()
                 ListPreference(
                     title = stringResource(id = R.string.preference_theme),
                     items = listOf(

@@ -6,7 +6,7 @@ import android.graphics.Bitmap
 import android.media.session.PlaybackState.CustomAction
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState
@@ -56,7 +56,7 @@ class MusicWidgetVM: ViewModel(), KoinComponent {
         try {
             musicService.openPlayer()?.sendWithBackgroundPermission(context)
         } catch (e: PendingIntent.CanceledException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         }
     }
 

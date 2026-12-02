@@ -6,7 +6,7 @@ import android.icu.util.ULocale
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -47,22 +47,22 @@ fun ProvideSettings(
 
     val iconShape by remember {
         settings.iconShape.distinctUntilChanged()
-    }.collectAsState(IconShape.Circle)
+    }.collectAsStateWithLifecycle(IconShape.Circle)
 
     val favoritesEnabled by remember {
         combine(
             widgetRepository.exists(AppsWidget.Type),
             settings.favoritesEnabled,
         ) { a, b -> a || b }.distinctUntilChanged()
-    }.collectAsState(true)
+    }.collectAsStateWithLifecycle(true)
 
     val gridSettings by remember {
         settings.gridSettings.distinctUntilChanged()
-    }.collectAsState(GridSettings())
+    }.collectAsStateWithLifecycle(GridSettings())
 
     val showAppDetails by remember {
         searchUiSettings.showAppDetails.distinctUntilChanged()
-    }.collectAsState(false)
+    }.collectAsStateWithLifecycle(false)
 
     val timeFormat by remember(context) {
         localeSettings.timeFormat
@@ -73,7 +73,7 @@ fun ProvideSettings(
                     it
                 }
             }.distinctUntilChanged()
-    }.collectAsState(null)
+    }.collectAsStateWithLifecycle(null)
 
     val measurementSystem by remember {
         localeSettings.measurementSystem.map { ms ->
@@ -91,13 +91,13 @@ fun ProvideSettings(
             }
             return@map ms
         }.distinctUntilChanged()
-    }.collectAsState(null)
+    }.collectAsStateWithLifecycle(null)
 
     val calendarIds by remember {
         localeSettings.primaryCalendar.combine(localeSettings.secondaryCalendar) { p, s ->
             listOf(p, s)
         }
-    }.collectAsState(listOf(null, null))
+    }.collectAsStateWithLifecycle(listOf(null, null))
 
     val calendars by remember {
         derivedStateOf {

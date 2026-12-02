@@ -128,8 +128,8 @@ data class LauncherSettingsData internal constructor(
 
     val iconsShape: IconShape = IconShape.PlatformDefault,
     val iconsAdaptify: Boolean = false,
-    val iconsThemed: Boolean = false,
-    val iconsForceThemed: Boolean = false,
+    val iconsThemed: Boolean = true,
+    val iconsForceThemed: Boolean = true,
     val iconsPack: String? = null,
     @Deprecated("Use iconsThemed instead")
     val iconsPackThemed: Boolean = false,

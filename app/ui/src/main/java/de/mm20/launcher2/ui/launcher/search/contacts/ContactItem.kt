@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,7 +89,7 @@ fun ContactItem(
 
     val icon by viewModel.icon.collectAsStateWithLifecycle()
     val callOnTap by viewModel.callOnTap.collectAsStateWithLifecycle(false)
-    val badge by viewModel.badge.collectAsState(null)
+    val badge by viewModel.badge.collectAsStateWithLifecycle(null)
 
     SharedTransitionLayout {
         AnimatedContent(showDetails) { showDetails ->
@@ -321,7 +320,7 @@ fun ContactItem(
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
                     if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
+                        val isPinned by viewModel.isPinned.collectAsStateWithLifecycle(false)
                         val favAction = if (isPinned) {
                             DefaultToolbarAction(
                                 label = stringResource(R.string.menu_favorites_unpin),

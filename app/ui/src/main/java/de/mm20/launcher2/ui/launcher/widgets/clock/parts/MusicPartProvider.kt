@@ -20,7 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState
@@ -60,10 +60,10 @@ class MusicPartProvider : PartProvider, KoinComponent {
     override fun Component(compactLayout: Boolean) {
         val context = LocalContext.current
 
-        val title by musicService.title.collectAsState(null)
-        val artist by musicService.artist.collectAsState(null)
-        val state by musicService.playbackState.collectAsState(PlaybackState.Stopped)
-        val supportedActions by musicService.supportedActions.collectAsState(SupportedActions())
+        val title by musicService.title.collectAsStateWithLifecycle(null)
+        val artist by musicService.artist.collectAsStateWithLifecycle(null)
+        val state by musicService.playbackState.collectAsStateWithLifecycle(PlaybackState.Stopped)
+        val supportedActions by musicService.supportedActions.collectAsStateWithLifecycle(SupportedActions())
 
         if (compactLayout) {
             CompositionLocalProvider(
@@ -83,7 +83,7 @@ class MusicPartProvider : PartProvider, KoinComponent {
                                             .openPlayer()
                                             ?.sendWithBackgroundPermission(context)
                                     } catch (e: PendingIntent.CanceledException) {
-                                        CrashReporter.logException(e)
+                                        Log.e("Kvaesitso", e.message, e)
                                     }
                                 },
                                 onLongClick = {

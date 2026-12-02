@@ -11,7 +11,6 @@ import android.util.Log
 import android.util.Xml
 import android.view.InflateException
 import androidx.core.content.res.ResourcesCompat
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.icons.ClockLayer
 import de.mm20.launcher2.icons.ClockSublayer
 import de.mm20.launcher2.icons.ClockSublayerRole
@@ -127,7 +126,7 @@ data class AdaptiveIconDrawableCompat(
             return try {
                 Drawable.createFromXmlInner(resources, parser, attrs)
             } catch (e: InflateException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 null
             }
         }

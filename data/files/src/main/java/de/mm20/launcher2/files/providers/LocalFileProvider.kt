@@ -3,7 +3,7 @@ package de.mm20.launcher2.files.providers
 import android.content.Context
 import android.provider.MediaStore
 import androidx.core.database.getStringOrNull
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.File
@@ -37,7 +37,7 @@ internal class LocalFileProvider(
         val cursor = try {
             context.contentResolver.query(uri, projection, selection, selArgs, sort)
         } catch (e: IllegalArgumentException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
             null
         } ?: return@withContext results
         while (cursor.moveToNext()) {

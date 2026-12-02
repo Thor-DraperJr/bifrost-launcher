@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.XmlResourceParser
 import android.util.Log
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.icons.AppIcon
 import de.mm20.launcher2.icons.CalendarIcon
@@ -43,9 +42,9 @@ class AppFilterIconPackInstaller(
                     "Could not install icon pack ${iconPack.packageName}: package not found."
                 )
             } catch (e: XmlPullParserException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             } catch (e: IOException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             }
         }
     }
@@ -261,7 +260,7 @@ class AppFilterIconPackInstaller(
                 val inStream = try {
                     iconPackContext.assets.open("appfilter.xml").reader()
                 } catch (e: IOException) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                     Log.e(
                         "MM20",
                         "appfilter.xml not found in $packageName. Searched locations: res/xml/appfilter.xml, res/raw/appfilter.xml, assets/appfilter.xml"

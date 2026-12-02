@@ -39,7 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +87,7 @@ fun NotesWidget(
     val viewModel: NotesWidgetVM =
         viewModel(key = "notes-widget-${widget.id}", factory = NotesWidgetVM.Factory)
 
-    val isLastWidget by viewModel.isLastNoteWidget.collectAsState(null)
+    val isLastWidget by viewModel.isLastNoteWidget.collectAsStateWithLifecycle(null)
 
     LaunchedEffect(widget) {
         viewModel.updateWidget(context, widget)

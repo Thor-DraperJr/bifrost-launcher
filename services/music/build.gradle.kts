@@ -50,6 +50,5 @@ dependencies {
     implementation(project(":core:ktx"))
     implementation(project(":core:preferences"))
     implementation(project(":data:notifications"))
-    implementation(project(":core:crashreporter"))
 
 }

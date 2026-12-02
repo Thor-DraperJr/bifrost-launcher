@@ -2,7 +2,7 @@ package de.mm20.launcher2.widgets
 
 import androidx.room3.withWriteTransaction
 import de.mm20.launcher2.backup.Backupable
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.WidgetEntity
 import de.mm20.launcher2.ktx.jsonObjectOf
@@ -144,7 +144,7 @@ internal class WidgetRepositoryImpl(
                 dao.importWidgets(widgets)
 
             } catch (e: JSONException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             }
         }
     }

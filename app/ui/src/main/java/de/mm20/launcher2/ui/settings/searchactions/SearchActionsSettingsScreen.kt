@@ -31,7 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,8 +85,8 @@ fun SearchActionsSettingsScreen() {
         onItemMove = { from, to -> viewModel.moveItem(from.index - 1, to.index - 1) }
     )
 
-    val searchActions by viewModel.searchActions.collectAsState()
-    val disabledActions by viewModel.disabledActions.collectAsState()
+    val searchActions by viewModel.searchActions.collectAsStateWithLifecycle()
+    val disabledActions by viewModel.disabledActions.collectAsStateWithLifecycle()
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 

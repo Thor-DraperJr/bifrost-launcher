@@ -15,7 +15,6 @@ import android.util.Log
 import android.util.Size
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.files.LocalFileSerializer
 import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.LauncherIcon
@@ -351,9 +350,9 @@ internal data class LocalFile(
                             }
                         }
                     } catch (e: RuntimeException) {
-                        CrashReporter.logException(e)
+                        Log.e("Kvaesitso", e.message, e)
                     } catch (e: IOException) {
-                        CrashReporter.logException(e)
+                        Log.e("Kvaesitso", e.message, e)
                     } finally {
                         retriever.release()
                     }

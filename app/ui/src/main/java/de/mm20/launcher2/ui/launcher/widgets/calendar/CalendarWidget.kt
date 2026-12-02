@@ -33,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -165,7 +165,7 @@ fun CalendarWidget(
         val nextEvents by viewModel.nextEvents
         val runningEvents by viewModel.hiddenPastEvents
         val runningTasks by viewModel.hiddenRunningTasks
-        val hasPermission by viewModel.hasPermission.collectAsState()
+        val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
         Column {
             if (hasPermission == false) {
                 MissingPermissionBanner(
@@ -280,7 +280,7 @@ fun CalendarWidget(
                 }
             }
 
-            val pinnedEvents by viewModel.pinnedCalendarEvents.collectAsState()
+            val pinnedEvents by viewModel.pinnedCalendarEvents.collectAsStateWithLifecycle()
             if (pinnedEvents.isNotEmpty()) {
                 Column(
                     modifier = Modifier

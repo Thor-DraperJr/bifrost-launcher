@@ -15,7 +15,7 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.getSystemService
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.ktx.checkPermission
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ktx.tryStartActivity
@@ -163,7 +163,7 @@ internal class PermissionsManagerImpl(
                 try {
                     context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (e: ActivityNotFoundException) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                 }
             }
 
@@ -186,7 +186,7 @@ internal class PermissionsManagerImpl(
                     context.tryStartActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     pendingPermissionRequests.add(PermissionGroup.Accessibility)
                 } catch (e: ActivityNotFoundException) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                 }
             }
 

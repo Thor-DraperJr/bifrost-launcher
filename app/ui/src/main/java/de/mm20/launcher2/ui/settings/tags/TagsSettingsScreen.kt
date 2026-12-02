@@ -12,7 +12,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +39,7 @@ data object TagsSettingsRoute : NavKey
 fun TagsSettingsScreen() {
     val viewModel: TagsSettingsScreenVM = viewModel()
 
-    val tags by remember { viewModel.tags }.collectAsState(emptyList())
+    val tags by remember { viewModel.tags }.collectAsStateWithLifecycle(emptyList())
 
     PreferenceScreen(
         title = stringResource(R.string.preference_screen_tags),
@@ -50,7 +50,7 @@ fun TagsSettingsScreen() {
                 for (tag in tags) {
                     var showMenu by remember { mutableStateOf(false) }
 
-                    val icon by remember(tag) { viewModel.getIcon(tag) }.collectAsState(null)
+                    val icon by remember(tag) { viewModel.getIcon(tag) }.collectAsStateWithLifecycle(null)
 
                     Preference(
                         icon = {

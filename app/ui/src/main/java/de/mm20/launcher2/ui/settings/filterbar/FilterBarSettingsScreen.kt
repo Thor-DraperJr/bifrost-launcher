@@ -15,7 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -66,7 +66,7 @@ fun FilterBarSettingsScreen() {
         }
     )
 
-    val enabledItems by viewModel.filterBarItems.collectAsState()
+    val enabledItems by viewModel.filterBarItems.collectAsStateWithLifecycle()
 
     val disabledItems by remember {
         derivedStateOf {

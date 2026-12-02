@@ -4,7 +4,7 @@ import android.content.Context
 import android.icu.text.Transliterator
 import android.icu.util.ULocale
 import androidx.annotation.RequiresApi
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.preferences.ui.LocaleSettings
 import de.mm20.launcher2.search.StringNormalizer
 import kotlinx.coroutines.CoroutineScope
@@ -46,7 +46,7 @@ internal class IcuStringNormalizer(
         val transliterator = cachedTransliterator.get()?.takeIf { it.first == id }?.second ?: try {
             Transliterator.getInstance(id)
         } catch (e: IllegalArgumentException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
             null
         }.also {
             cachedTransliterator.set(id to it)

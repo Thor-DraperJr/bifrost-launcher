@@ -2,7 +2,7 @@ package de.mm20.launcher2.data.customattrs
 
 import androidx.room3.withWriteTransaction
 import de.mm20.launcher2.backup.Backupable
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.CustomAttributeEntity
 import de.mm20.launcher2.searchable.SavableSearchableRepository
@@ -242,7 +242,7 @@ internal class CustomAttributesRepositoryImpl(
                 dao.importCustomAttributes(customAttrs)
 
             } catch (e: JSONException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             }
         }
     }

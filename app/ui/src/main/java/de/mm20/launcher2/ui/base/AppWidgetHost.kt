@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import kotlinx.coroutines.awaitCancellation
 
 val LocalAppWidgetHost =
@@ -32,7 +32,7 @@ fun ProvideAppWidgetHost(
                 try {
                     widgetHost.stopListening()
                 } catch (e: Exception) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                 }
             }
         }

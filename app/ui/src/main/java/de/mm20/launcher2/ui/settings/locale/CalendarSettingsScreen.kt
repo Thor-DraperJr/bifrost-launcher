@@ -3,7 +3,7 @@ package de.mm20.launcher2.ui.settings.locale
 import android.icu.util.Calendar
 import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -24,8 +24,8 @@ fun CalendarSettingsScreen() {
 
     val viewModel: CalendarSettingsScreenVM = viewModel()
 
-    val primaryCalendar by viewModel.primaryCalendar.collectAsState(null)
-    val secondaryCalendar by viewModel.secondaryCalendar.collectAsState(null)
+    val primaryCalendar by viewModel.primaryCalendar.collectAsStateWithLifecycle(null)
+    val secondaryCalendar by viewModel.secondaryCalendar.collectAsStateWithLifecycle(null)
 
     val locale = ULocale.getDefault()
 

@@ -37,7 +37,6 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,10 +86,10 @@ fun ClockWidget(
 ) {
     val viewModel: ClockWidgetVM = viewModel()
     val context = LocalContext.current
-    val compact by viewModel.compactLayout.collectAsState()
-    val clockStyle by viewModel.clockStyle.collectAsState()
-    val color by viewModel.color.collectAsState()
-    val alignment by viewModel.alignment.collectAsState()
+    val compact by viewModel.compactLayout.collectAsStateWithLifecycle()
+    val clockStyle by viewModel.clockStyle.collectAsStateWithLifecycle()
+    val color by viewModel.color.collectAsStateWithLifecycle()
+    val alignment by viewModel.alignment.collectAsStateWithLifecycle()
     val time = LocalTime.current
 
     val darkColors =
@@ -233,7 +232,7 @@ fun ClockWidget(
                         }
                     }
                 }
-                val dockProvider by viewModel.dockProvider.collectAsState()
+                val dockProvider by viewModel.dockProvider.collectAsStateWithLifecycle()
                 if (dockProvider != null) {
                     Box(
                         modifier = Modifier
@@ -261,9 +260,9 @@ fun Clock(
     val timeFormat = LocalTimeFormat.current
     val context = LocalContext.current
     val clockSettings: ClockWidgetSettings = koinInject()
-    val showSeconds by clockSettings.showSeconds.collectAsState(initial = false)
-    val monospaced by clockSettings.monospaced.collectAsState(initial = false)
-    val useThemeColor by clockSettings.useThemeColor.collectAsState(initial = false)
+    val showSeconds by clockSettings.showSeconds.collectAsStateWithLifecycle(initialValue = false)
+    val monospaced by clockSettings.monospaced.collectAsStateWithLifecycle(initialValue = false)
+    val useThemeColor by clockSettings.useThemeColor.collectAsStateWithLifecycle(initialValue = false)
 
 
     val isTwentyFourHours = timeFormat.isTwentyFourHours(context)
@@ -353,17 +352,17 @@ fun ConfigureClockWidgetSheet(
 ) {
     DismissableBottomSheet(expanded = expanded, onDismissRequest = onDismiss) {
         val viewModel: ClockWidgetSettingsScreenVM = viewModel()
-        val compact by viewModel.compact.collectAsState()
-        val color by viewModel.color.collectAsState()
-        val style by viewModel.clockStyle.collectAsState()
-        val fillHeight by viewModel.fillHeight.collectAsState()
-        val widgetsOnHome by viewModel.widgetsOnHome.collectAsState()
-        val alignment by viewModel.alignment.collectAsState()
-        val showSeconds by viewModel.showSeconds.collectAsState()
-        val monospaced by viewModel.monospaced.collectAsState()
-        val useAccentColor by viewModel.useThemeColor.collectAsState()
-        val parts by viewModel.parts.collectAsState()
-        val smartspacer by viewModel.useSmartspacer.collectAsState()
+        val compact by viewModel.compact.collectAsStateWithLifecycle()
+        val color by viewModel.color.collectAsStateWithLifecycle()
+        val style by viewModel.clockStyle.collectAsStateWithLifecycle()
+        val fillHeight by viewModel.fillHeight.collectAsStateWithLifecycle()
+        val widgetsOnHome by viewModel.widgetsOnHome.collectAsStateWithLifecycle()
+        val alignment by viewModel.alignment.collectAsStateWithLifecycle()
+        val showSeconds by viewModel.showSeconds.collectAsStateWithLifecycle()
+        val monospaced by viewModel.monospaced.collectAsStateWithLifecycle()
+        val useAccentColor by viewModel.useThemeColor.collectAsStateWithLifecycle()
+        val parts by viewModel.parts.collectAsStateWithLifecycle()
+        val smartspacer by viewModel.useSmartspacer.collectAsStateWithLifecycle()
 
         Column(
             modifier = Modifier
@@ -412,7 +411,7 @@ fun ConfigureClockWidgetSheet(
                 }
             }
 
-            val availableStyles by viewModel.availableClockStyles.collectAsState()
+            val availableStyles by viewModel.availableClockStyles.collectAsStateWithLifecycle()
 
             if (color != null && compact != null && availableStyles.isNotEmpty()) {
                 WatchFaceSelector(

@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.services.widgets.WidgetsService
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.NotesWidgetConfig
@@ -100,7 +100,7 @@ class NotesWidgetVM(
                 }
             } catch (e: Exception) {
                 // Catch-all because for some reason the content resolver can throw all sorts of exceptions
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 noteText.value = TextFieldValue(widget.config.storedText)
                 linkedFileReadError.value = true
                 widgetsService.updateWidget(
@@ -155,7 +155,7 @@ class NotesWidgetVM(
                 }
             } catch (e: Exception) {
                 linkedFileSavingState.value = LinkedFileSavingState.Error
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 return@withContext false
             }
             writeSemaphore.release()
@@ -223,7 +223,7 @@ class NotesWidgetVM(
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             )
         } catch (e: SecurityException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         }
     }
 
@@ -245,7 +245,7 @@ class NotesWidgetVM(
                         Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                     )
                 } catch (e: SecurityException) {
-                    CrashReporter.logException(e)
+                    Log.e("Kvaesitso", e.message, e)
                 }
             }
             widgetsService.updateWidget(
@@ -257,7 +257,7 @@ class NotesWidgetVM(
                 )
             )
         } catch (e: SecurityException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
         }
     }
 

@@ -15,7 +15,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,7 +54,7 @@ fun LauncherSearchBar(
     val focusRequester = remember { FocusRequester() }
 
     val searchVM: SearchVM = viewModel()
-    val hiddenItemsButtonEnabled by searchVM.hiddenResultsButton.collectAsState(false)
+    val hiddenItemsButtonEnabled by searchVM.hiddenResultsButton.collectAsStateWithLifecycle(false)
     val hiddenItems = searchVM.hiddenResults
 
     val sheetManager = LocalBottomSheetManager.current

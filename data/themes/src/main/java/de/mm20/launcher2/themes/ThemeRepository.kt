@@ -2,7 +2,7 @@ package de.mm20.launcher2.themes
 
 import android.content.Context
 import de.mm20.launcher2.backup.Backupable
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.ColorsEntity
 import de.mm20.launcher2.database.entities.ShapesEntity
@@ -70,10 +70,10 @@ class ThemeRepository(
             val colors: List<ColorsEntity> = try {
                 Json.Lenient.decodeFromString(data)
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             } catch (e: IllegalArgumentException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             }
             dao.insertAllColors(colors)
@@ -88,10 +88,10 @@ class ThemeRepository(
             val shapes: List<ShapesEntity> = try {
                 Json.Lenient.decodeFromString(data)
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             } catch (e: IllegalArgumentException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             }
             dao.insertAllShapes(shapes)
@@ -106,10 +106,10 @@ class ThemeRepository(
             val transparencies: List<TransparenciesEntity>  = try {
                 Json.Lenient.decodeFromString(data)
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             } catch (e: IllegalArgumentException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             }
             dao.insertAllTransparencies(transparencies)
@@ -124,10 +124,10 @@ class ThemeRepository(
             val typographies: List<TypographyEntity> = try {
                 Json.Lenient.decodeFromString(data)
             } catch (e: SerializationException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             } catch (e: IllegalArgumentException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 continue
             }
             dao.insertAllTypographies(typographies)

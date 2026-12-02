@@ -14,7 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +58,7 @@ class BatteryPartProvider(
     @Composable
     override fun Component(compactLayout: Boolean) {
 
-        val batteryInfo by this.batteryInfo.collectAsState(null)
+        val batteryInfo by this.batteryInfo.collectAsStateWithLifecycle(null)
 
         batteryInfo?.let {
 

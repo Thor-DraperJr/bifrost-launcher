@@ -63,7 +63,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -374,7 +374,7 @@ private fun SelectTypePage(viewModel: EditSearchActionSheetVM) {
 @Composable
 private fun InitAppSearchPage(viewModel: EditSearchActionSheetVM) {
     val context = LocalContext.current
-    val searchableApps by remember { viewModel.getSearchableApps(context) }.collectAsState(null)
+    val searchableApps by remember { viewModel.getSearchableApps(context) }.collectAsStateWithLifecycle(null)
 
     if (searchableApps != null) {
         LazyColumn(
@@ -605,8 +605,7 @@ fun CustomizeAppSearch(viewModel: EditSearchActionSheetVM) {
     val searchAction by viewModel.searchAction
     val context = LocalContext.current
 
-    val availableSearchApps by remember { viewModel.getSearchableApps(context) }.collectAsState(
-        initial = emptyList()
+    val availableSearchApps by remember { viewModel.getSearchableApps(context) }.collectAsStateWithLifecycle(initialValue = emptyList()
     )
     val selectedApp =
         remember(

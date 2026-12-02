@@ -31,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import de.mm20.launcher2.crashreporter.CrashReporter
+import android.util.Log
 import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.R
@@ -115,7 +114,7 @@ fun AppItem(
 
                             if (!app.isPrivate) {
 
-                                val tags by viewModel.tags.collectAsState(emptyList())
+                                val tags by viewModel.tags.collectAsStateWithLifecycle(emptyList())
                                 if (tags.isNotEmpty()) {
                                     Text(
                                         modifier = Modifier.padding(top = 1.dp, bottom = 4.dp),
@@ -161,7 +160,7 @@ fun AppItem(
                             icon = { icon },
                         )
                     }
-                    val notifications by viewModel.notifications.collectAsState(emptyList())
+                    val notifications by viewModel.notifications.collectAsStateWithLifecycle(emptyList())
 
                     AnimatedVisibility(notifications.isNotEmpty()) {
                         var showAllNotifications by remember { mutableStateOf(false) }
@@ -204,7 +203,7 @@ fun AppItem(
                                                             context
                                                         )
                                                     } catch (e: PendingIntent.CanceledException) {
-                                                        CrashReporter.logException(e)
+                                                        Log.e("Kvaesitso", e.message, e)
                                                     }
                                                 }
                                                 .padding(vertical = 4.dp)
@@ -291,7 +290,7 @@ fun AppItem(
                         }
                     }
 
-                    val shortcuts by viewModel.children.collectAsState(emptyList())
+                    val shortcuts by viewModel.children.collectAsStateWithLifecycle(emptyList())
                     if (shortcuts.isNotEmpty()) {
                         Column(
                             modifier = Modifier
@@ -310,7 +309,7 @@ fun AppItem(
                                     viewModel.isChildPinned(
                                         shortcut
                                     )
-                                }.collectAsState(
+                                }.collectAsStateWithLifecycle(
                                     false
                                 )
 
@@ -322,7 +321,7 @@ fun AppItem(
                                         shortcut,
                                         iconSizePx.toInt()
                                     )
-                                }.collectAsState(null)
+                                }.collectAsStateWithLifecycle(null)
                                 if (i > 0) {
                                     HorizontalDivider()
                                 }
@@ -376,7 +375,7 @@ fun AppItem(
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
                     if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
+                        val isPinned by viewModel.isPinned.collectAsStateWithLifecycle(false)
                         val favAction = if (isPinned) {
                             DefaultToolbarAction(
                                 label = stringResource(R.string.menu_favorites_unpin),

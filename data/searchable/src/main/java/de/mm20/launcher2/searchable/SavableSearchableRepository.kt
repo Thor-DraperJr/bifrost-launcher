@@ -3,7 +3,6 @@ package de.mm20.launcher2.searchable
 import android.util.Log
 import androidx.room3.withWriteTransaction
 import de.mm20.launcher2.backup.Backupable
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.SavedSearchableEntity
 import de.mm20.launcher2.database.entities.SavedSearchableUpdateContentEntity
@@ -405,10 +404,10 @@ internal class SavableSearchableRepositoryImpl(
         val deserializer: SearchableDeserializer? = try {
             get(named(entity.type))
         } catch (e: NoDefinitionFoundException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
             null
         } catch (e: InstanceCreationException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
             null
         }
         val searchable = deserializer?.deserialize(entity.serializedSearchable)
@@ -502,7 +501,7 @@ internal class SavableSearchableRepositoryImpl(
                 dao.importFavorites(favorites)
 
             } catch (e: JSONException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
             }
         }
     }

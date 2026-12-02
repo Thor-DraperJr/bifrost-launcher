@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.favorites
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +44,7 @@ fun FavoritesSettingsScreen() {
         }
         item {
             PreferenceCategory(stringResource(R.string.preference_category_favorites_frequently_used)) {
-                val frequentlyUsed by viewModel.frequentlyUsed.collectAsState()
+                val frequentlyUsed by viewModel.frequentlyUsed.collectAsStateWithLifecycle()
                 SwitchPreference(
                     title = stringResource(R.string.frequently_used_show_in_favorites),
                     summary = stringResource(R.string.preference_favorites_frequently_used_summary),
@@ -54,7 +54,7 @@ fun FavoritesSettingsScreen() {
                     },
                     icon = R.drawable.show_chart_24px,
                 )
-                val frequentlyUsedRows by viewModel.frequentlyUsedRows.collectAsState()
+                val frequentlyUsedRows by viewModel.frequentlyUsedRows.collectAsStateWithLifecycle()
                 SliderPreference(
                     title = stringResource(R.string.frequently_used_rows),
                     value = frequentlyUsedRows,
@@ -66,7 +66,7 @@ fun FavoritesSettingsScreen() {
                     },
                     icon = R.drawable.table_rows_24px,
                 )
-                val searchResultWeightFactor by viewModel.searchResultWeightFactor.collectAsState()
+                val searchResultWeightFactor by viewModel.searchResultWeightFactor.collectAsStateWithLifecycle()
                 ListPreference(
                     title = stringResource(R.string.preference_search_result_ordering_weight_factor),
                     icon = R.drawable.swap_vert_24px,
@@ -81,8 +81,8 @@ fun FavoritesSettingsScreen() {
             }
         }
         item {
-            val editButton by viewModel.editButton.collectAsState()
-            val compactTags by viewModel.compactTags.collectAsState()
+            val editButton by viewModel.editButton.collectAsStateWithLifecycle()
+            val compactTags by viewModel.compactTags.collectAsStateWithLifecycle()
             PreferenceCategory {
                 SwitchPreference(
                     title = stringResource(R.string.preference_edit_button),

@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +80,7 @@ fun AppShortcutItem(
         viewModel.init(shortcut, iconSize.toInt())
     }
 
-    val badge by viewModel.badge.collectAsState(null)
+    val badge by viewModel.badge.collectAsStateWithLifecycle(null)
     val icon by viewModel.icon.collectAsStateWithLifecycle()
 
     var requestDelete by remember { mutableStateOf(false) }
@@ -114,12 +113,12 @@ fun AppShortcutItem(
                                 style = MaterialTheme.typography.titleMedium,
                             )
 
-                            val children by viewModel.children.collectAsState(emptyList())
+                            val children by viewModel.children.collectAsStateWithLifecycle(emptyList())
 
                             for (app in children) {
                                 val title =
                                     app.labelOverride ?: app.label
-                                val isPinned by remember(app) { viewModel.isChildPinned(app) }.collectAsState(
+                                val isPinned by remember(app) { viewModel.isChildPinned(app) }.collectAsStateWithLifecycle(
                                     false
                                 )
 
@@ -131,7 +130,7 @@ fun AppShortcutItem(
                                         app,
                                         iconSizePx.toInt()
                                     )
-                                }.collectAsState(null)
+                                }.collectAsStateWithLifecycle(null)
 
                                 InputChip(
                                     modifier = Modifier
@@ -208,7 +207,7 @@ fun AppShortcutItem(
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
                     if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
+                        val isPinned by viewModel.isPinned.collectAsStateWithLifecycle(false)
                         val favAction = if (isPinned) {
                             DefaultToolbarAction(
                                 label = stringResource(R.string.menu_favorites_unpin),

@@ -45,7 +45,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -285,7 +285,7 @@ fun PickItems(viewModel: EditTagSheetVM) {
             val iconSize = 32.dp.toPixels()
             val icon by remember(it.item.key) {
                 viewModel.getIcon(it.item, iconSize.toInt())
-            }.collectAsState(null)
+            }.collectAsStateWithLifecycle(null)
             ListItem(item = it, icon = icon, onTagChanged = { tagged ->
                 if (tagged) viewModel.tagItem(it.item)
                 else viewModel.untagItem(it.item)
@@ -307,7 +307,7 @@ fun PickItems(viewModel: EditTagSheetVM) {
                 val iconSize = 32.dp.toPixels()
                 val icon by remember(it.item.key) {
                     viewModel.getIcon(it.item, iconSize.toInt())
-                }.collectAsState(null)
+                }.collectAsStateWithLifecycle(null)
                 ListItem(item = it, icon = icon, onTagChanged = { tagged ->
                     if (tagged) viewModel.tagItem(it.item)
                     else viewModel.untagItem(it.item)
@@ -372,7 +372,7 @@ fun ListItem(
 @Composable
 fun CustomizeTag(viewModel: EditTagSheetVM) {
     val iconSize = 32.dp.toPixels()
-    val tagIcon by remember(viewModel.tagCustomIcon) { viewModel.tagCustomIcon }.collectAsState()
+    val tagIcon by remember(viewModel.tagCustomIcon) { viewModel.tagCustomIcon }.collectAsStateWithLifecycle()
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -417,7 +417,7 @@ fun CustomizeTag(viewModel: EditTagSheetVM) {
             ) {
                 if (tagIcon != null) {
                     var icon =
-                        remember(viewModel.tagIcon) { viewModel.tagIcon }.collectAsState(null)
+                        remember(viewModel.tagIcon) { viewModel.tagIcon }.collectAsStateWithLifecycle(null)
                     ShapedLauncherIcon(
                         size = 56.dp,
                         icon = { icon.value },
@@ -455,17 +455,17 @@ fun CustomizeTag(viewModel: EditTagSheetVM) {
             viewModel.taggedItems.getOrNull(0)?.let {
                 viewModel.getIcon(it, iconSize.toInt())
             }
-        }?.collectAsState(null)
+        }?.collectAsStateWithLifecycle(null)
         val icon2 = remember(viewModel.taggedItems.getOrNull(1)?.key) {
             viewModel.taggedItems.getOrNull(1)?.let {
                 viewModel.getIcon(it, iconSize.toInt())
             }
-        }?.collectAsState(null)
+        }?.collectAsStateWithLifecycle(null)
         val icon3 = remember(viewModel.taggedItems.getOrNull(2)?.key) {
             viewModel.taggedItems.getOrNull(2)?.let {
                 viewModel.getIcon(it, iconSize.toInt())
             }
-        }?.collectAsState(null)
+        }?.collectAsStateWithLifecycle(null)
         TextButton(
             modifier = Modifier
                 .padding(vertical = 16.dp)
@@ -519,7 +519,7 @@ fun PickIcon(
     BackHandler {
         viewModel.closeIconPicker()
     }
-    val icon by remember(viewModel.tagCustomIcon) { viewModel.tagCustomIcon }.collectAsState()
+    val icon by remember(viewModel.tagCustomIcon) { viewModel.tagCustomIcon }.collectAsStateWithLifecycle()
     val tag = Tag(viewModel.tagName)
     val selectedTabIndex = remember {
         mutableIntStateOf(

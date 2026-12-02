@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.common
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.animateDp
@@ -99,7 +101,7 @@ fun TagChip(
             tag,
             iconSize.toInt()
         )
-    }.collectAsState(null)
+    }.collectAsStateWithLifecycle(null)
 
 
     Row(

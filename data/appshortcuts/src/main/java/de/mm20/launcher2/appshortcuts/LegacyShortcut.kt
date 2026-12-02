@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Bundle
 import android.util.Log
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.icons.*
 import de.mm20.launcher2.ktx.getDrawableOrNull
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
@@ -47,7 +46,7 @@ internal data class LegacyShortcut(
         val resources = try {
             context.packageManager.getResourcesForApplication(iconResource.packageName)
         } catch (e: PackageManager.NameNotFoundException) {
-            CrashReporter.logException(e)
+            Log.e("Kvaesitso", e.message, e)
             return null
         }
         val drawableId =

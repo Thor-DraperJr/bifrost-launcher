@@ -20,7 +20,7 @@ import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,10 +50,10 @@ fun ExportThemeSettingsScreen() {
 
     val context = LocalContext.current
 
-    val colorSchemes by viewModel.colorSchemes.collectAsState(emptyList())
-    val typographyThemes by viewModel.typographySchemes.collectAsState(emptyList())
-    val shapeThemes by viewModel.shapeSchemes.collectAsState(emptyList())
-    val transparencySchemes by viewModel.transparencySchemes.collectAsState(emptyList())
+    val colorSchemes by viewModel.colorSchemes.collectAsStateWithLifecycle(emptyList())
+    val typographyThemes by viewModel.typographySchemes.collectAsStateWithLifecycle(emptyList())
+    val shapeThemes by viewModel.shapeSchemes.collectAsStateWithLifecycle(emptyList())
+    val transparencySchemes by viewModel.transparencySchemes.collectAsStateWithLifecycle(emptyList())
 
     val isValidSelection by remember {
         derivedStateOf {

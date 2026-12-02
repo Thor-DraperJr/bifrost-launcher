@@ -14,7 +14,6 @@ import android.os.UserHandle
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.icons.*
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
@@ -118,10 +117,10 @@ internal data class LauncherShortcut(
                     context.resources.displayMetrics.densityDpi
                 )
             } catch (e: SecurityException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 null
             } catch (e: NullPointerException) {
-                CrashReporter.logException(e)
+                Log.e("Kvaesitso", e.message, e)
                 null
             }
         } ?: return null

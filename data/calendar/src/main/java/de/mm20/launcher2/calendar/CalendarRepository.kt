@@ -4,12 +4,9 @@ import android.content.Context
 import de.mm20.launcher2.calendar.providers.AndroidCalendarProvider
 import de.mm20.launcher2.calendar.providers.CalendarList
 import de.mm20.launcher2.calendar.providers.CalendarProvider
-import de.mm20.launcher2.calendar.providers.PluginCalendarProvider
 import de.mm20.launcher2.calendar.providers.TasksCalendarProvider
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
-import de.mm20.launcher2.plugin.PluginRepository
-import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.preferences.search.CalendarSearchSettings
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SearchableRepository
@@ -44,7 +41,6 @@ interface CalendarRepository : SearchableRepository<CalendarEvent> {
 internal class CalendarRepositoryImpl(
     private val context: Context,
     private val permissionsManager: PermissionsManager,
-    private val pluginRepository: PluginRepository,
     private val settings: CalendarSearchSettings,
 ) : CalendarRepository {
 
@@ -70,7 +66,7 @@ internal class CalendarRepositoryImpl(
                 when (it) {
                     "local" -> if (calPerm) AndroidCalendarProvider(context) else null
                     "tasks.org" -> if (taskPerm) TasksCalendarProvider(context) else null
-                    else -> PluginCalendarProvider(context, it)
+                    else -> null
                 }
             }
 
@@ -97,19 +93,10 @@ internal class CalendarRepositoryImpl(
     ): Flow<ImmutableList<CalendarEvent>> {
         val hasCalendarPermission = permissionsManager.hasPermission(PermissionGroup.Calendar)
         val hasTasksPermission = permissionsManager.hasPermission(PermissionGroup.Tasks)
-        val plugins = pluginRepository.findMany(
-            type = PluginType.Calendar,
-            enabled = true,
-        )
-        return combineTransform(hasCalendarPermission, hasTasksPermission, plugins) { calPerm, taskPerm, plugins ->
+        return combineTransform(hasCalendarPermission, hasTasksPermission) { calPerm, taskPerm ->
             val providers = buildList {
-                if (calPerm) add(AndroidCalendarProvider(context)) else null
-                if (taskPerm) add(TasksCalendarProvider(context)) else null
-                addAll(
-                    plugins.map {
-                        PluginCalendarProvider(context, it.authority)
-                    }
-                )
+                if (calPerm) add(AndroidCalendarProvider(context))
+                if (taskPerm) add(TasksCalendarProvider(context))
             }
 
             emitAll(
@@ -177,29 +164,16 @@ internal class CalendarRepositoryImpl(
                 }
 
                 "tasks.org" -> hasTaskPermission.map { if (it) listOf(TasksCalendarProvider(context)) else emptyList() }
-                else -> pluginRepository.get(providerId).map {
-                    if (it?.enabled == true) listOf(
-                        PluginCalendarProvider(
-                            context,
-                            providerId
-                        )
-                    ) else emptyList()
-                }
+                else -> flow { emit(emptyList()) }
             }
         } else {
-            val plugins = pluginRepository.findMany(
-                type = PluginType.Calendar,
-                enabled = true,
-            )
             combine(
                 hasCalendarPermission,
                 hasTaskPermission,
-                plugins
-            ) { calPerm, tasksPerm, plugins ->
+            ) { calPerm, tasksPerm ->
                 buildList {
                     if (calPerm) add(AndroidCalendarProvider(context))
                     if (tasksPerm) add(TasksCalendarProvider(context))
-                    addAll(plugins.map { PluginCalendarProvider(context, it.authority) })
                 }
             }
         }

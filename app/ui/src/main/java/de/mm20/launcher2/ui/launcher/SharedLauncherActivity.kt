@@ -19,7 +19,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +56,6 @@ import de.mm20.launcher2.ui.launcher.scaffold.SearchBarPosition
 import de.mm20.launcher2.ui.launcher.scaffold.components.ClockAndWidgetsHomeComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ClockHomeComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.DismissComponent
-import de.mm20.launcher2.ui.launcher.scaffold.components.FeedComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.LaunchComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.LauncherSettingsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.NotificationsComponent
@@ -120,7 +119,7 @@ abstract class SharedLauncherActivity(
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             val wallpaperColors by wallpaperColorsAsState()
-            val dimBackground by viewModel.dimBackground.collectAsState()
+            val dimBackground by viewModel.dimBackground.collectAsStateWithLifecycle()
             CompositionLocalProvider(
                 LocalEnterHomeTransitionManager provides enterHomeTransitionManager,
                 LocalWindowSize provides windowSize,
@@ -131,30 +130,30 @@ abstract class SharedLauncherActivity(
             ) {
                 LauncherTheme {
                     ProvideCompositionLocals {
-                        val statusBarColor by viewModel.statusBarColor.collectAsState()
-                        val navBarColor by viewModel.navBarColor.collectAsState()
+                        val statusBarColor by viewModel.statusBarColor.collectAsStateWithLifecycle()
+                        val navBarColor by viewModel.navBarColor.collectAsStateWithLifecycle()
 
-                        val chargingAnimation by viewModel.chargingAnimation.collectAsState()
+                        val chargingAnimation by viewModel.chargingAnimation.collectAsStateWithLifecycle()
 
                         val lightStatus =
                             !dimBackground && (statusBarColor == SystemBarColors.Dark || statusBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
                         val lightNav =
                             !dimBackground && (navBarColor == SystemBarColors.Dark || navBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
 
-                        val hideStatus by viewModel.hideStatusBar.collectAsState()
-                        val hideNav by viewModel.hideNavBar.collectAsState()
-                        val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
-                        val reverseSearchResults by viewModel.reverseSearchResults.collectAsState()
-                        val fixedSearchBar by viewModel.fixedSearchBar.collectAsState()
-                        val gestures by viewModel.gestureState.collectAsState()
-                        val searchBarStyle by viewModel.searchBarStyle.collectAsState()
-                        val searchBarColor by viewModel.searchBarColor.collectAsState()
-                        val searchBarAutofocus by viewModel.autoFocusSearch.collectAsState(false)
-                        val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsState()
-                        val wallpaperBlur by viewModel.wallpaperBlur.collectAsState()
-                        val wallpaperBlurRadius by viewModel.wallpaperBlurRadius.collectAsState()
+                        val hideStatus by viewModel.hideStatusBar.collectAsStateWithLifecycle()
+                        val hideNav by viewModel.hideNavBar.collectAsStateWithLifecycle()
+                        val bottomSearchBar by viewModel.bottomSearchBar.collectAsStateWithLifecycle()
+                        val reverseSearchResults by viewModel.reverseSearchResults.collectAsStateWithLifecycle()
+                        val fixedSearchBar by viewModel.fixedSearchBar.collectAsStateWithLifecycle()
+                        val gestures by viewModel.gestureState.collectAsStateWithLifecycle()
+                        val searchBarStyle by viewModel.searchBarStyle.collectAsStateWithLifecycle()
+                        val searchBarColor by viewModel.searchBarColor.collectAsStateWithLifecycle()
+                        val searchBarAutofocus by viewModel.autoFocusSearch.collectAsStateWithLifecycle(false)
+                        val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle()
+                        val wallpaperBlur by viewModel.wallpaperBlur.collectAsStateWithLifecycle()
+                        val wallpaperBlurRadius by viewModel.wallpaperBlurRadius.collectAsStateWithLifecycle()
 
-                        val fixedRotation by viewModel.fixedRotation.collectAsState()
+                        val fixedRotation by viewModel.fixedRotation.collectAsStateWithLifecycle()
 
                         val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
 
@@ -324,11 +323,6 @@ abstract class SharedLauncherActivity(
 
                                             is GestureAction.ScreenLock -> ScaffoldGesture(
                                                 component = ScreenOffComponent,
-                                                animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
-                                            )
-
-                                            is GestureAction.Feed -> ScaffoldGesture(
-                                                component = FeedComponent,
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
                                             )
 
