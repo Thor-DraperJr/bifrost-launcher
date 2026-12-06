@@ -111,5 +111,7 @@
       "com.mavenclinic.android.member",
       "com.instructure.candroid"
     ]
-  }
+  },
+  "swipeDown": "search",
+  "swipeUp": "widgets4"
 }

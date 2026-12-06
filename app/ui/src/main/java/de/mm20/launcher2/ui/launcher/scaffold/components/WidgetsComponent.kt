@@ -119,8 +119,13 @@ internal class WidgetsComponent(
                 .padding(insets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3)) {
-                val isCalendars = target == WidgetScreenTarget.Widgets2
+            if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3 || target == WidgetScreenTarget.Widgets4)) {
+                val (headerTitle, headerSubtitle) = when (target) {
+                    WidgetScreenTarget.Widgets2 -> "Personal & Work Calendars" to "Personal Schedule · Microsoft Work Profile"
+                    WidgetScreenTarget.Widgets3 -> "Work & Personal Inboxes" to "Microsoft Work Profile · Personal Outlook"
+                    WidgetScreenTarget.Widgets4 -> "Home Assistant" to "Condo #633 · Climate · Lights · Media · Camera"
+                    WidgetScreenTarget.Widgets1 -> "" to ""
+                }
                 Column(
                     modifier = Modifier
                         .widthIn(max = 900.dp)
@@ -128,12 +133,12 @@ internal class WidgetsComponent(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     Text(
-                        text = if (isCalendars) "Personal & Work Calendars" else "Work & Personal Inboxes",
+                        text = headerTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = if (isCalendars) "Personal Schedule · Microsoft Work Profile" else "Microsoft Work Profile · Personal Outlook",
+                        text = headerSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

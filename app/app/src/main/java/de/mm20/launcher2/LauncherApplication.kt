@@ -231,8 +231,13 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     val calendarHeight = spec.optInt("workCalendarHeight", 350)
                     val inboxHeight = spec.optInt("inboxHeight", 270)
 
+                    val hasOutlookCalendars = allSecondaryWidgets.any { w ->
+                        w is AppWidget && isCalendarItem(w)
+                    }
                     val orderedW2 = allSecondaryWidgets
-                        .filter { isCalendarItem(it) }
+                        .filter { w ->
+                            if (hasOutlookCalendars && w is CalendarWidget) false else isCalendarItem(w)
+                        }
                         .sortedBy { w ->
                             when (w) {
                                 is CalendarWidget -> 0
@@ -279,12 +284,15 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                         return arr
                     }
 
+                    val w4Id = UUID.fromString("00000000-0000-0000-0000-000000000004")
+                    val existingW4 = widgetRepository.get(parent = w4Id).first()
                     widgetRepository.set(orderedW2, w2Id)
                     widgetRepository.set(orderedW3, w3Id)
                     resultObj.put("w2Calendars", debugWidgets(orderedW2))
                     resultObj.put("w3Inboxes", debugWidgets(orderedW3))
+                    resultObj.put("w4HomeAssistant", debugWidgets(existingW4))
 
-                    val activeWidgetIds = (orderedW2 + orderedW3).filterIsInstance<AppWidget>().map { it.config.widgetId }.toSet()
+                    val activeWidgetIds = (orderedW2 + orderedW3 + existingW4).filterIsInstance<AppWidget>().map { it.config.widgetId }.toSet()
                     val deallocated = JSONArray()
                     for (id in host.appWidgetIds) {
                         if (id !in activeWidgetIds) {
@@ -296,8 +304,15 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     }
                     gestureSettings.setSwipeRight(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
                     gestureSettings.setSwipeLeft(GestureAction.Widgets(WidgetScreenTarget.Widgets3))
-                    gestureSettings.setSwipeUp(GestureAction.NoAction)
-                    gestureSettings.setSwipeDown(GestureAction.Search)
+                    fun parseGestureAction(raw: String): GestureAction = when (raw.lowercase()) {
+                        "search" -> GestureAction.Search
+                        "widgets2" -> GestureAction.Widgets(WidgetScreenTarget.Widgets2)
+                        "widgets3" -> GestureAction.Widgets(WidgetScreenTarget.Widgets3)
+                        "widgets4" -> GestureAction.Widgets(WidgetScreenTarget.Widgets4)
+                        else -> GestureAction.NoAction
+                    }
+                    gestureSettings.setSwipeUp(parseGestureAction(spec.optString("swipeUp", "widgets4")))
+                    gestureSettings.setSwipeDown(parseGestureAction(spec.optString("swipeDown", "search")))
                     resultObj.put("deallocatedWidgetIds", deallocated)
 
                     // 2. Populate tags with real SavableSearchable instances (Work Profile for Microsoft, Personal for others)
@@ -415,14 +430,17 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                         }
 
                         val info = appWidgetManager.getAppWidgetInfo(matchedWidgetId)
+                        val borderless = item.optBoolean("borderless", false)
+                        val background = item.optBoolean("background", true)
+                        val themeColors = item.optBoolean("themeColors", true)
                         val appWidget = AppWidget(
                             id = entityId,
                             config = AppWidgetConfig(
                                 widgetId = matchedWidgetId,
                                 height = height,
-                                borderless = false,
-                                background = true,
-                                themeColors = true,
+                                borderless = borderless,
+                                background = background,
+                                themeColors = themeColors,
                             ),
                         )
                         widgetRepository.create(appWidget, position, parentId)
