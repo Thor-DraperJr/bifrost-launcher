@@ -184,7 +184,7 @@ fun ClockWidget(
 
                                 if (partProvider != null) {
                                     DynamicZone(
-                                        modifier = Modifier.padding(bottom = 8.dp),
+                                        modifier = Modifier.padding(bottom = 4.dp),
                                         compact = false,
                                         provider = partProvider,
                                     )
@@ -195,7 +195,7 @@ fun ClockWidget(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(end = 8.dp, bottom = 16.dp),
+                                    .padding(end = 8.dp, bottom = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -237,7 +237,7 @@ fun ClockWidget(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 16.dp)
+                            .padding(bottom = 4.dp)
                     ) {
                         dockProvider?.Component(false)
                     }

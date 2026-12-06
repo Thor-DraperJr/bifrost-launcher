@@ -132,7 +132,11 @@ class CalendarWidgetVM : ViewModel(), KoinComponent {
         intent.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, beginTime)
         intent.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endTime)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.tryStartActivity(intent)
+        if (!context.tryStartActivity(intent)) {
+            context.packageManager.getLaunchIntentForPackage("com.microsoft.office.outlook")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ?.let { context.tryStartActivity(it) }
+        }
     }
 
     fun openCalendarApp(context: Context) {
@@ -144,7 +148,11 @@ class CalendarWidgetVM : ViewModel(), KoinComponent {
         val intent = Intent(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .setData(builder.build())
-        context.tryStartActivity(intent)
+        if (!context.tryStartActivity(intent)) {
+            context.packageManager.getLaunchIntentForPackage("com.microsoft.office.outlook")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ?.let { context.tryStartActivity(it) }
+        }
     }
 
     private fun updateEvents() {

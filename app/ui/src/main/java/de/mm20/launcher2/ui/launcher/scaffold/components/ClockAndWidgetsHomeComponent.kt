@@ -56,7 +56,7 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
     }
 
     override val isAtBottom: State<Boolean?> = derivedStateOf {
-        !scrollState.canScrollForward || scrollState.value == 0
+        !scrollState.canScrollForward
     }
 
     override val drawBackground: Boolean = false
@@ -96,10 +96,10 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
 
         Column(
             modifier = modifier
+                .padding(insets)
                 .verticalScroll(scrollState, enabled = !state.isDragged)
                 .padding(horizontal = 8.dp)
-                .padding(top = topPadding)
-                .padding(insets),
+                .padding(top = topPadding),
         ) {
             val bottomPadding by animateDpAsState(
                 if (fillHeight == true && scrollState.value == 0) insets.calculateBottomPadding()
@@ -119,7 +119,7 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
             )
             WidgetColumn(
                 modifier = Modifier
-                    .padding(top = 16.dp),
+                    .padding(top = 4.dp),
                 editMode = editMode,
                 onEditModeChange = {
                     scope.launch { state.lock(hideSearchBar = true) }

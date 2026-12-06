@@ -2,8 +2,10 @@ package de.mm20.launcher2.ui.launcher.sheets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -19,6 +21,8 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -120,6 +124,11 @@ fun CustomizeSearchableSheet(
             )
 
             var tags by remember { mutableStateOf(emptyList<String>()) }
+            val allTags by remember { viewModel.getAllTags() }.collectAsStateWithLifecycle(emptyList())
+            val quickSelectableTags = remember(allTags, tags) {
+                val preferred = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
+                (preferred + allTags + tags).distinct()
+            }
             var visibility by remember { mutableStateOf(VisibilityLevel.Default) }
 
             LaunchedEffect(searchable.key) {
@@ -142,6 +151,36 @@ fun CustomizeSearchableSheet(
                     Icon(painterResource(R.drawable.tag_24px), null)
                 }
             )
+
+            if (quickSelectableTags.isNotEmpty()) {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    for (tag in quickSelectableTags) {
+                        val selected = tag in tags
+                        FilterChip(
+                            selected = selected,
+                            onClick = {
+                                tags = if (selected) tags - tag else (tags + tag).distinct()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(
+                                        if (selected) R.drawable.check_20px else R.drawable.tag_20px
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                )
+                            },
+                            label = { Text(tag) }
+                        )
+                    }
+                }
+            }
 
             var showDropdown by remember {
                 mutableStateOf(false)

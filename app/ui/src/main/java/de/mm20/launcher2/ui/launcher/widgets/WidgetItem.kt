@@ -1,16 +1,25 @@
 package de.mm20.launcher2.ui.launcher.widgets
 
+import android.app.Activity
+import android.app.ActivityOptions
 import android.appwidget.AppWidgetManager
+import android.os.Build
+import android.os.Process
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -127,7 +136,14 @@ fun WidgetItem(
                     }
 
                     is CalendarWidget -> {
-                        CalendarWidget(widget)
+                        Column {
+                            WidgetProfileHeader(
+                                isWork = false,
+                                title = "Personal Calendar",
+                                subtitle = "Outlook · Schedule & Events"
+                            )
+                            CalendarWidget(widget)
+                        }
                     }
 
                     is AppsWidget -> {
@@ -142,11 +158,47 @@ fun WidgetItem(
                     }
 
                     is AppWidget -> {
-                        AppWidget(
-                            widget,
-                            onWidgetUpdate = onWidgetUpdate,
-                            onWidgetRemove = onWidgetRemove,
-                        )
+                        val widgetInfo = remember(widget.config.widgetId) {
+                            AppWidgetManager.getInstance(context).getAppWidgetInfo(widget.config.widgetId)
+                        }
+                        val isWork = widgetInfo?.profile != null && widgetInfo.profile != Process.myUserHandle()
+                        val rawLabel = widget.getLabel(context).ifBlank { "Widget" }
+                        val isInbox = widgetInfo?.provider?.className?.contains("Inbox", ignoreCase = true) == true
+                        val kindLabel = when {
+                            isInbox -> "Inbox Preview"
+                            rawLabel.contains("Calendar", ignoreCase = true) -> "Calendar"
+                            else -> rawLabel
+                        }
+                        val appWidgetHost = de.mm20.launcher2.ui.base.LocalAppWidgetHost.current
+                        Column {
+                            WidgetProfileHeader(
+                                isWork = isWork,
+                                title = if (isWork) "Work $kindLabel" else "Personal $kindLabel",
+                                subtitle = if (isWork) "Microsoft Work Profile" else "Personal Outlook",
+                                onConfigure = if (widgetInfo?.configure != null && context is Activity) {
+                                    {
+                                        appWidgetHost.startAppWidgetConfigureActivityForResult(
+                                            context,
+                                            widget.config.widgetId,
+                                            0,
+                                            0,
+                                            if (Build.VERSION.SDK_INT < 34) null else {
+                                                ActivityOptions.makeBasic()
+                                                    .setPendingIntentBackgroundActivityStartMode(
+                                                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                                                    )
+                                                    .toBundle()
+                                            }
+                                        )
+                                    }
+                                } else null
+                            )
+                            AppWidget(
+                                widget,
+                                onWidgetUpdate = onWidgetUpdate,
+                                onWidgetRemove = onWidgetRemove,
+                            )
+                        }
                     }
                 }
             }
@@ -158,4 +210,72 @@ fun WidgetItem(
         onWidgetUpdated = onWidgetUpdate,
         onDismiss = { configure = false },
     )
+}
+
+@Composable
+private fun WidgetProfileHeader(
+    isWork: Boolean,
+    title: String,
+    subtitle: String,
+    onConfigure: (() -> Unit)? = null,
+) {
+    val badgeBg = if (isWork) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val badgeFg = if (isWork) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .background(badgeBg, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
+            ) {
+                Text(
+                    text = if (isWork) "WORK" else "PERSONAL",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = badgeFg,
+                )
+            }
+            if (onConfigure != null) {
+                IconButton(
+                    onClick = onConfigure,
+                    modifier = Modifier.padding(start = 4.dp),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.tune_24px),
+                        contentDescription = stringResource(R.string.settings),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 }
