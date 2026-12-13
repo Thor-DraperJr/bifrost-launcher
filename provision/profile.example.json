@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "owner": "example-owner",
+  "device": "example-device",
+  "home": {
+    "widgetsOnHomeScreen": true,
+    "dockEnabled": true,
+    "dockRows": 1,
+    "hideEditButton": true,
+    "lightSystemBars": true,
+    "appsWidget": {
+      "enabled": true,
+      "customTags": true,
+      "tagsMultiline": true,
+      "compactTags": false,
+      "tagOrder": ["Daily", "Work", "Personal"]
+    }
+  },
+  "gestures": {
+    "swipeUp": "launch:io.homeassistant.companion.android",
+    "swipeDown": "search",
+    "swipeRight": "widgets2",
+    "swipeLeft": "widgets3"
+  },
+  "pages": {
+    "widgets2": {
+      "title": "Calendars",
+      "subtitle": "Personal and Work",
+      "widgets": []
+    },
+    "widgets3": {
+      "title": "Inboxes",
+      "subtitle": "Email",
+      "widgets": []
+    },
+    "widgets4": {
+      "title": "Home Assistant",
+      "subtitle": "Smart Home",
+      "openAppPackage": "io.homeassistant.companion.android",
+      "widgets": []
+    }
+  },
+  "dock": [
+    "com.samsung.android.dialer",
+    "com.google.android.apps.messaging",
+    "com.microsoft.emmx"
+  ],
+  "collections": {
+    "Daily": {
+      "workProfile": false,
+      "apps": [
+        "com.x8bit.bitwarden",
+        "io.homeassistant.companion.android"
+      ]
+    }
+  }
+}

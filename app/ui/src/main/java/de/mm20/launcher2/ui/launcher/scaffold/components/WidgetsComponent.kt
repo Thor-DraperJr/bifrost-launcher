@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,48 +127,55 @@ internal class WidgetsComponent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (!editMode && (target == WidgetScreenTarget.Widgets2 || target == WidgetScreenTarget.Widgets3 || target == WidgetScreenTarget.Widgets4)) {
-                val (headerTitle, headerSubtitle) = when (target) {
-                    WidgetScreenTarget.Widgets2 -> "Personal & Work Calendars" to "Personal Schedule · Microsoft Work Profile"
-                    WidgetScreenTarget.Widgets3 -> "Work & Personal Inboxes" to "Microsoft Work Profile · Personal Outlook"
-                    WidgetScreenTarget.Widgets4 -> "Home Assistant" to "Condo #633 · Climate · Lights · Media · Camera"
-                    WidgetScreenTarget.Widgets1 -> "" to ""
-                }
                 val context = LocalContext.current
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 900.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.Start,
+                val pageKey = target.name.lowercase()
+                val headerPrefs = remember(context) {
+                    context.getSharedPreferences("bifrost_page_headers", Context.MODE_PRIVATE)
+                }
+                val headerTitle = headerPrefs.getString("${pageKey}_title", "").orEmpty()
+                val headerSubtitle = headerPrefs.getString("${pageKey}_subtitle", "").orEmpty()
+                val openAppPackage = headerPrefs.getString("${pageKey}_openAppPackage", "").orEmpty()
+                if (headerTitle.isNotBlank() || headerSubtitle.isNotBlank() || openAppPackage.isNotBlank()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 900.dp)
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = headerTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = headerSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (target == WidgetScreenTarget.Widgets4) {
-                        Button(
-                            onClick = {
-                                val launchIntent = context.packageManager
-                                    .getLaunchIntentForPackage("io.homeassistant.companion.android")
-                                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                if (launchIntent != null) {
-                                    context.startActivity(launchIntent)
-                                }
-                            }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.Start,
                         ) {
-                            Text("Open App")
+                            if (headerTitle.isNotBlank()) {
+                                Text(
+                                    text = headerTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                            if (headerSubtitle.isNotBlank()) {
+                                Text(
+                                    text = headerSubtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (openAppPackage.isNotBlank()) {
+                            Button(
+                                onClick = {
+                                    val launchIntent = context.packageManager
+                                        .getLaunchIntentForPackage(openAppPackage)
+                                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    if (launchIntent != null) {
+                                        context.startActivity(launchIntent)
+                                    }
+                                }
+                            ) {
+                                Text("Open App")
+                            }
                         }
                     }
                 }
