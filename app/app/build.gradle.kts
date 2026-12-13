@@ -34,13 +34,16 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2026091500
-        versionName = "1.41.0"
+        versionName = System.getenv("VERSION_NAME_OVERRIDE")?.takeIf { it.isNotBlank() } ?: "1.41.0"
         signingConfig = signingConfigs.getByName("debug")
     }
 
     signingConfigs {
         create("gh-actions") {
-            storeFile = file("${System.getenv("RUNNER_TEMP")}/keystore/keystore.jks")
+            val ksPath = System.getenv("KEYSTORE_PATH")
+                ?.takeIf { it.isNotBlank() }
+                ?: "${System.getenv("RUNNER_TEMP")}/keystore/keystore.jks"
+            storeFile = file(ksPath)
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("SIGNING_KEY_ALIAS")
             keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
@@ -50,6 +53,9 @@ android {
     buildTypes {
         release {
             applicationIdSuffix = ".release"
+            if (!System.getenv("KEYSTORE_PASSWORD").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("gh-actions")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

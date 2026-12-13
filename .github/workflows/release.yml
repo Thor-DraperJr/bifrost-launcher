@@ -1,0 +1,103 @@
+name: Release Bifrost Launcher
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.42.0 or v1.42.0-beta.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Determine release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION_NAME="${TAG#v}"
+          VERSION_CODE="$(date -u +%Y%m%d%H)"
+          IS_PRERELEASE="false"
+          if [[ "$TAG" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: ./gradlew :app:app:testDefaultDebugUnitTest --max-workers=4
+
+      - name: Decode release keystore
+        env:
+          ENCODED_KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/keystore"
+          printf '%s' "$ENCODED_KEYSTORE" | base64 -d > "${RUNNER_TEMP}/keystore/keystore.jks"
+          chmod 600 "${RUNNER_TEMP}/keystore/keystore.jks"
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/keystore/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          VERSION_CODE_OVERRIDE: ${{ steps.meta.outputs.version_code }}
+          VERSION_NAME_OVERRIDE: ${{ steps.meta.outputs.version_name }}
+        run: ./gradlew :app:app:assembleDefaultRelease --max-workers=4
+
+      - name: Package and verify signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="app/app/build/outputs/apk/default/release/app-default-release.apk"
+          OUT="bifrost-launcher-${{ steps.meta.outputs.version_name }}.apk"
+          cp "$SRC" "$OUT"
+          sha256sum "$OUT" > "${OUT}.sha256"
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "$OUT" | tee signing-verify.txt
+          grep -qi "01a3cbde8639fa5ffdeb6fb761e600aaa936dfeb1f081f547f061c4a35f1a772" signing-verify.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT="bifrost-launcher-${{ steps.meta.outputs.version_name }}.apk"
+          FLAGS=(--title "Bifrost Launcher ${TAG}" --generate-notes)
+          if [[ "${{ steps.meta.outputs.prerelease }}" == "true" ]]; then
+            FLAGS+=(--prerelease)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "${OUT}.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "${OUT}.sha256" "${FLAGS[@]}"
+          fi
