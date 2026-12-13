@@ -27,6 +27,7 @@ import de.mm20.launcher2.preferences.WidgetScreenTarget
 import de.mm20.launcher2.preferences.ui.GestureSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.search.SavableSearchable
+import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
@@ -132,6 +133,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val favoritesService: FavoritesService by inject()
         val uiSettings: UiSettings by inject()
         val gestureSettings: GestureSettings by inject()
+        val searchableRepository: SavableSearchableRepository by inject()
         launch(Dispatchers.IO) {
             try {
                 val allCategoryTags = listOf("Daily", "Microsoft", "Commute", "Entertainment", "Sports", "Personal")
@@ -302,20 +304,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                             } catch (_: Exception) {}
                         }
                     }
-                    gestureSettings.setSwipeRight(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
-                    gestureSettings.setSwipeLeft(GestureAction.Widgets(WidgetScreenTarget.Widgets3))
-                    fun parseGestureAction(raw: String): GestureAction = when (raw.lowercase()) {
-                        "search" -> GestureAction.Search
-                        "widgets2" -> GestureAction.Widgets(WidgetScreenTarget.Widgets2)
-                        "widgets3" -> GestureAction.Widgets(WidgetScreenTarget.Widgets3)
-                        "widgets4" -> GestureAction.Widgets(WidgetScreenTarget.Widgets4)
-                        else -> GestureAction.NoAction
-                    }
-                    gestureSettings.setSwipeUp(parseGestureAction(spec.optString("swipeUp", "widgets4")))
-                    gestureSettings.setSwipeDown(parseGestureAction(spec.optString("swipeDown", "search")))
-                    resultObj.put("deallocatedWidgetIds", deallocated)
-
-                    // 2. Populate tags with real SavableSearchable instances (Work Profile for Microsoft, Personal for others)
+                    // 2. Resolve installed apps first so gestures can target launch:<package>
                     val userManager = getSystemService<UserManager>()
                     val deserializer = LauncherAppDeserializer(this@LauncherApplication)
                     val mySerial = userManager?.getSerialNumberForUser(myHandle) ?: 0L
@@ -333,6 +322,31 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                             .put("user", workSerial).toString()
                         info.componentName.packageName to (deserializer.deserialize(s) ?: return@mapNotNull null)
                     }
+
+                    gestureSettings.setSwipeRight(GestureAction.Widgets(WidgetScreenTarget.Widgets2))
+                    gestureSettings.setSwipeLeft(GestureAction.Widgets(WidgetScreenTarget.Widgets3))
+                    fun parseGestureAction(raw: String): GestureAction {
+                        val trimmed = raw.trim()
+                        if (trimmed.startsWith("launch:", ignoreCase = true)) {
+                            val pkg = trimmed.substringAfter(":").trim()
+                            val app = mainApps.firstOrNull { it.first == pkg }?.second
+                                ?: workApps.firstOrNull { it.first == pkg }?.second
+                            if (app != null) {
+                                searchableRepository.upsert(app)
+                                return GestureAction.Launch(app.key)
+                            }
+                        }
+                        return when (trimmed.lowercase()) {
+                            "search" -> GestureAction.Search
+                            "widgets2" -> GestureAction.Widgets(WidgetScreenTarget.Widgets2)
+                            "widgets3" -> GestureAction.Widgets(WidgetScreenTarget.Widgets3)
+                            "widgets4" -> GestureAction.Widgets(WidgetScreenTarget.Widgets4)
+                            else -> GestureAction.NoAction
+                        }
+                    }
+                    gestureSettings.setSwipeUp(parseGestureAction(spec.optString("swipeUp", "launch:io.homeassistant.companion.android")))
+                    gestureSettings.setSwipeDown(parseGestureAction(spec.optString("swipeDown", "search")))
+                    resultObj.put("deallocatedWidgetIds", deallocated)
 
                     if (spec.optBoolean("hideEditButton", true)) {
                         uiSettings.setWidgetEditButton(false)

@@ -8,12 +8,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -126,22 +132,44 @@ internal class WidgetsComponent(
                     WidgetScreenTarget.Widgets4 -> "Home Assistant" to "Condo #633 · Climate · Lights · Media · Camera"
                     WidgetScreenTarget.Widgets1 -> "" to ""
                 }
-                Column(
+                val context = LocalContext.current
+                Row(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .widthIn(max = 900.dp)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalAlignment = Alignment.Start,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = headerTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = headerSubtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start,
+                    ) {
+                        Text(
+                            text = headerTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = headerSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (target == WidgetScreenTarget.Widgets4) {
+                        Button(
+                            onClick = {
+                                val launchIntent = context.packageManager
+                                    .getLaunchIntentForPackage("io.homeassistant.companion.android")
+                                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                if (launchIntent != null) {
+                                    context.startActivity(launchIntent)
+                                }
+                            }
+                        ) {
+                            Text("Open App")
+                        }
+                    }
                 }
             }
             WidgetColumn(

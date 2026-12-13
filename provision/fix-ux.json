@@ -113,5 +113,5 @@
     ]
   },
   "swipeDown": "search",
-  "swipeUp": "widgets4"
+  "swipeUp": "launch:io.homeassistant.companion.android"
 }
